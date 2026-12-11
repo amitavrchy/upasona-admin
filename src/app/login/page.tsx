@@ -1,0 +1,110 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
+
+function LoginForm() {
+  const params = useSearchParams();
+  const [channel, setChannel] = useState<'email' | 'sms'>('email');
+  const [destination, setDestination] = useState('');
+  const [code, setCode] = useState('');
+  const [step, setStep] = useState<'ask' | 'code'>('ask');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const post = async (url: string, body: unknown) => {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = (await res.json().catch(() => ({}))) as { message?: string | string[] };
+    if (!res.ok) throw new Error(Array.isArray(data.message) ? data.message.join('; ') : (data.message ?? `Request failed (${res.status})`));
+    return data;
+  };
+
+  return (
+    <form
+      className="panel panel-pad"
+      style={{ width: 'min(420px, 100%)', display: 'grid', gap: 14 }}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(null);
+        try {
+          if (step === 'ask') {
+            await post('/api/auth/otp/request', { channel, destination });
+            setStep('code');
+          } else {
+            await post('/api/auth/otp/verify', { channel, destination, code });
+            const next = params.get('next');
+            window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+          }
+        } catch (err) {
+          setError((err as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div>
+        <h1>Sign in</h1>
+        <p className="muted small">For Upasona staff. We send a six-digit code to your email or phone.</p>
+      </div>
+      {step === 'ask' ? (
+        <>
+          <div className="actions" role="radiogroup" aria-label="Where to send the code">
+            <label className="check">
+              <input type="radio" name="channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> Email
+            </label>
+            <label className="check">
+              <input type="radio" name="channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> Phone
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor="dest">{channel === 'email' ? 'Work email' : 'Phone number with country code'}</label>
+            <input id="dest" className="input" type={channel === 'email' ? 'email' : 'tel'} autoComplete={channel === 'email' ? 'email' : 'tel'} required value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={channel === 'email' ? 'you@example.org' : '+8801…'} />
+          </div>
+        </>
+      ) : (
+        <div className="field">
+          <label htmlFor="code">Code sent to {destination}</label>
+          <input id="code" className="input num" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
+          <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setStep('ask')}>
+            Use a different address
+          </button>
+        </div>
+      )}
+      {error ? (
+        <div className="error-box" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <button className="btn btn-primary" disabled={busy}>
+        {busy ? 'Please wait…' : step === 'ask' ? 'Send code' : 'Sign in'}
+      </button>
+    </form>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="login">
+      <aside className="login-side">
+        <div className="brand" style={{ padding: 0 }}>
+          Upasona <small>console</small>
+        </div>
+        <blockquote lang="sa">
+          योगः कर्मसु कौशलम्
+          <footer className="small" style={{ color: '#a9acc7', fontFamily: 'var(--font-sans)', marginTop: 8 }}>
+            Yoga is skill in action. Bhagavad Gita 2.50
+          </footer>
+        </blockquote>
+        <p className="small" style={{ color: '#8c90b3' }}>
+          Schedules, scripture, learning and community moderation for the Upasona apps.
+        </p>
+      </aside>
+      <main className="login-main">
+        <Suspense>
+          <LoginForm />
+        </Suspense>
+      </main>
+    </div>
+  );
+}

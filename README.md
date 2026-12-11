@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Upasona admin console
 
-## Getting Started
+The staff console for Upasona, a daily spiritual companion app. Editors, reviewers and moderators use it to manage the content and community. It talks only to the Upasona API (`upasona-backend`) and stores no data of its own.
 
-First, run the development server:
+## What it covers
+
+- **Content:** every content type, created, edited, imported and exported, with source and license on each item:
+  - upasona sessions and schedules
+  - pranayam and ashtanga
+  - scripture, Sanskrit, daily mantras and the library
+  - panjika, audio and quiz
+  - names and kids stories
+  - temples, pandits, campaigns, events and forum settings
+- **Workflow:** draft → review → approved → published, scheduled publishing, version history with restore, and one review queue across modules.
+- **Tool screens:**
+  - **Practice and scripture:** upasona schedule manager (calendar, validation, copy-forward, CSV import, completion analytics), Sanskrit course builder (drag and drop, snapshots), scripture import.
+  - **Daily content and calendar:** daily mantra queue, quiz calendar and results, panjika day corrections.
+  - **Assistant:** answer log and review, indexed documents, retrieval preview.
+  - **Community:** temple submissions, pandit bookings and reviews, donations with refunds and reports, and the forum queue, reports and bans.
+  - **Platform:** dashboard, users, roles and permissions, media library, translations, audit log and settings.
+
+## How it works
+
+- **Next.js 16 App Router.** Most screens are client components that use TanStack Query.
+- **Backend-for-frontend:**
+  - The browser never sees a token. `/api/auth/*` signs in with an email or phone OTP and stores the tokens in httpOnly cookies.
+  - Every API call goes through `/api/proxy/*`, which forwards the token and refreshes it once on a 401.
+  - `src/proxy.ts` sends visitors without a staff session to `/login`. The API itself checks every permission.
+- **Forms come from the API's OpenAPI document:**
+  - `pnpm gen:api` copies it into `src/generated/`.
+  - `src/lib/resources.ts` lists each content type: its path, list columns and references.
+  - `SchemaForm` builds the form from the request schema, including localized fields (bn, en, hi, sa side by side; Bangla required), references, media pickers and nested lists.
+- **Permissions:** the sidebar and buttons follow the signed-in role's permissions from `/admin/rbac/me`.
+
+## Run it locally
+
+You need Node 22, pnpm, and the API running with its database seeded. See `upasona-backend/docs/setup.md`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local      # UPASONA_API_URL=http://localhost:3000
+pnpm install
+pnpm dev --port 3001            # http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in as the seeded super admin, `admin@upasona.local`. Outside production the API accepts the code in its `OTP_DEV_CODE` (`123456` in the example env).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+When the API changes, regenerate the schema copy and commit it:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm gen:api                    # reads ../upasona-backend/docs/openapi.json, or OPENAPI_SOURCE
+```
 
-## Learn More
+## Checks
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `pnpm lint` | ESLint (Next.js core web vitals and TypeScript rules) |
+| `pnpm typecheck` | Generates route types, then runs `tsc` |
+| `pnpm test` | Unit tests (Vitest) for form values, dates and display helpers |
+| `pnpm build` | Production build (standalone output) |
+| `pnpm test:e2e` | Playwright tests against a running console and API |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The e2e suite needs the API running with seed data and the console on port 3001:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm build
+cp -r .next/static .next/standalone/.next/static
+PORT=3001 UPASONA_API_URL=http://localhost:3000 node .next/standalone/server.js &
+pnpm exec playwright install chromium   # first time only
+pnpm test:e2e
+```
 
-## Deploy on Vercel
+The suite covers:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- the sign-in redirect
+- the dashboard and its table view
+- CSV import, with both the dry-run report and a blocked invalid file
+- the review queue and draft → review → approved → published
+- a non-staff account being refused
+- an editor being denied Roles and permissions, in the sidebar, on the page and at the API
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests clean up the items they create. Each run makes three OTP requests, and the API allows five a minute per address, so wait a minute between quick reruns.
+
+## CI
+
+`.github/workflows/ci.yml` runs lint, typecheck, unit tests and the build on every push and pull request.
+
+The e2e job needs the private backend repository. To turn it on:
+
+1. Set the repository variable `RUN_E2E` to `true`.
+2. Add a secret `BACKEND_REPO_TOKEN` with read access to `upasona-backend`.
+
+## Deploy
+
+```bash
+docker build -t upasona-admin .
+docker run -p 3001:3001 -e UPASONA_API_URL=https://api.example.org upasona-admin
+```
+
+Before deploying:
+
+- Serve the console over HTTPS on its own origin, and add that origin to the API's `CORS_ORIGINS`.
+- Allow the console's origin in the storage bucket's CORS for `PUT`, so media uploads can go straight to storage from the browser.
