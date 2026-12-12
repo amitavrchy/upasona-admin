@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { dateTime, humanize, number, show } from '@/lib/format';
+import { openRate, variantStats, type StatsRow } from '@/lib/campaigns';
+import { pct } from './charts';
 import type { Resource } from '@/lib/resources';
 import { errorText, useSession, useToast } from './providers';
 import { RefMulti } from './ref-select';
@@ -59,7 +61,7 @@ export function ResourceExtras({ res, row, onChanged }: { res: Resource; row: Ro
 
 function Box({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="panel panel-pad" style={{ display: 'grid', gap: 8 }}>
+    <section className="panel panel-pad" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8, minWidth: 0 }}>
       <h3>{title}</h3>
       {children}
     </section>
@@ -124,8 +126,9 @@ function CampaignExtras({ row, onChanged }: { row: Row; onChanged: () => void })
   const { can } = useSession();
   const [when, setWhen] = useState('');
   const estimate = useQuery({ queryKey: ['campaign-estimate', row.id, row.segment], queryFn: () => api<Record<string, unknown>>('/admin/notifications/campaigns/estimate', { body: row.segment ?? {} }) });
-  const stats = useQuery({ queryKey: ['campaign-stats', row.id], queryFn: () => api<Record<string, unknown>>(`/admin/notifications/campaigns/${row.id}/stats`), enabled: ['sending', 'sent'].includes(String(row.status)) });
-  const canSend = can('notifications', 'write');
+  const stats = useQuery({ queryKey: ['campaign-stats', row.id], queryFn: () => api<StatsRow[]>(`/admin/notifications/campaigns/${row.id}/stats`), enabled: ['sending', 'sent'].includes(String(row.status)) });
+  // Scheduling, sending and cancelling need the publish permission on the API.
+  const canSend = can('notifications', 'publish');
   return (
     <>
       <Box title="Audience">
@@ -137,6 +140,12 @@ function CampaignExtras({ row, onChanged }: { row: Row; onChanged: () => void })
           Status: <strong>{humanize(String(row.status))}</strong>
           {row.scheduledAt ? `, scheduled for ${dateTime(row.scheduledAt as string)}` : ''}
         </p>
+        {['sending', 'sent'].includes(String(row.status)) ? (
+          <Link className="btn btn-sm" style={{ justifySelf: 'start' }} href={`/notifications/log?campaignId=${row.id}`}>
+            Delivery log
+          </Link>
+        ) : null}
+        {['draft', 'scheduled'].includes(String(row.status)) && !canSend ? <p className="small muted">Sending needs the publish permission for notifications.</p> : null}
         {['draft', 'scheduled'].includes(String(row.status)) && canSend ? (
           <>
             <label className="small" htmlFor="camp-when">
@@ -179,26 +188,35 @@ function CampaignExtras({ row, onChanged }: { row: Row; onChanged: () => void })
       </Box>
       {stats.data ? (
         <Box title="Results by variant">
-          <table className="data">
-            <thead>
-              <tr>
-                <th>Variant</th>
-                <th>Sent</th>
-                <th>Failed</th>
-                <th>Opened</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries((stats.data.stats ?? stats.data) as Record<string, { sent?: number; failed?: number; opened?: number }>).map(([k, v]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td className="num">{number(v?.sent)}</td>
-                  <td className="num">{number(v?.failed)}</td>
-                  <td className="num">{number(v?.opened)}</td>
+          <div style={{ overflowX: 'auto' }}>
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>Push</th>
+                  <th>Inbox</th>
+                  <th>Failed</th>
+                  <th>Held</th>
+                  <th>Opened</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {variantStats(stats.data).map((v) => (
+                  <tr key={v.variant}>
+                    <td>{v.variant}</td>
+                    <td className="num">{number(v.sent)}</td>
+                    <td className="num">{number(v.inbox)}</td>
+                    <td className="num">{number(v.failed)}</td>
+                    <td className="num">{number(v.skipped)}</td>
+                    <td className="num">
+                      {number(v.opened)} <span className="muted small">({pct(openRate(v))})</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small muted">Held: quiet hours, the daily cap or the person&apos;s settings.</p>
         </Box>
       ) : null}
     </>

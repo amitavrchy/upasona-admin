@@ -54,7 +54,7 @@ export function RefSelect({ id, resource, value, onChange, nullable }: { id: str
 }
 
 /** Pick several rows (e.g. a quiz's questions); order is kept. */
-export function RefMulti({ id, resource, value, onChange }: { id: string; resource: string; value: string[]; onChange: (v: string[]) => void }) {
+export function RefMulti({ id, resource, value, onChange, emptyHint = 'None chosen.' }: { id: string; resource: string; value: string[]; onChange: (v: string[]) => void; emptyHint?: string }) {
   const [q, setQ] = useState('');
   const { typeOf } = useSession();
   const labelField = typeOf(resource)?.labelField;
@@ -74,7 +74,7 @@ export function RefMulti({ id, resource, value, onChange }: { id: string; resour
           ))}
         </ol>
       ) : (
-        <span className="help">None chosen. Leave empty to pick at random from the category.</span>
+        <span className="help">{emptyHint}</span>
       )}
       <div style={{ display: 'flex', gap: 6 }}>
         <select

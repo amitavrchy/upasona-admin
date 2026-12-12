@@ -138,7 +138,7 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
           {Object.keys(errors).length ? <p className="err" style={{ marginTop: 12 }}>{t('Some fields need attention. They are marked above.')}</p> : null}
         </form>
         {id && row.data ? (
-          <aside style={{ display: 'grid', gap: 16 }}>
+          <aside style={{ display: 'grid', gap: 16, minWidth: 0 }}>
             <ResourceExtras res={res} row={row.data} onChanged={reload} />
             {'version' in row.data ? <VersionsPanel path={res.path} id={id} canRestore={editable} onRestored={reload} /> : null}
           </aside>

@@ -220,6 +220,7 @@ export const NAV: NavGroup[] = [
     label: 'Platform',
     items: [
       c('notifications/campaigns'),
+      { label: 'Delivery log', href: '/notifications/log', module: 'notifications' },
       { label: 'Users', href: '/users', module: 'users' },
       { label: 'Roles and permissions', href: '/roles', module: 'roles' },
       { label: 'Media library', href: '/media', module: 'media' },

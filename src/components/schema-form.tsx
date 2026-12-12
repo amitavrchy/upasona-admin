@@ -100,7 +100,16 @@ function Field({ name, schema: s, required, value, onChange, refs, errors, path 
     if (items.type === 'object' && items.properties) {
       return <ObjectList name={name} schema={s} required={required} value={(value ?? []) as Value[]} onChange={onChange} refs={refs} errors={errors} path={path} />;
     }
-    if (items.format === 'uuid' && refs[name]) return wrap(<RefMulti id={id} resource={refs[name]} value={(value ?? []) as string[]} onChange={onChange} />);
+    if (items.format === 'uuid' && refs[name])
+      return wrap(
+        <RefMulti
+          id={id}
+          resource={refs[name]}
+          value={(value ?? []) as string[]}
+          onChange={onChange}
+          emptyHint={name === 'questionIds' ? 'None chosen. Leave empty to pick at random from the category.' : name === 'regionIds' ? 'None chosen: applies to every region.' : 'None chosen.'}
+        />,
+      );
     if (/Keys$/.test(name)) return wrap(<TagInput id={id} value={(value ?? []) as string[]} onChange={onChange} />, 'Media keys, separated by commas. Upload files in the media library.');
     if (items.enum) {
       return wrap(
