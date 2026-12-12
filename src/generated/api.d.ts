@@ -3044,6 +3044,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/scripture/texts/{slug}/offline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ScripturePublicController_offline"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/scripture/verses/{id}": {
         parameters: {
             query?: never;
@@ -4494,6 +4510,22 @@ export interface paths {
         get: operations["LibraryPublicController_books"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/library/offline-manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LibraryPublicController_manifest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10692,6 +10724,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VideosPublicController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/videos/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VideosPublicController_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VideosPublicController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/videos/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["VideosUserController_favorites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/videos/favorites/{videoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["VideosUserController_favorite"];
+        post?: never;
+        delete: operations["VideosUserController_unfavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVideoController_list"];
+        put?: never;
+        post: operations["AdminVideoController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVideoController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVideoController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminVideoController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminVideoController_update"];
+        trace?: never;
+    };
+    "/admin/videos/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVideoController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVideoController_bulkTransition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVideoController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVideoController_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminVideoController_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminVideoController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/events": {
         parameters: {
             query?: never;
@@ -10890,7 +11146,7 @@ export interface operations {
             header?: never;
             path: {
                 role: "editor" | "moderator" | "content_reviewer";
-                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "events" | "forum" | "settings";
+                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "events" | "forum" | "videos" | "settings";
             };
             cookie?: never;
         };
@@ -13481,6 +13737,7 @@ export interface operations {
                         /** @enum {string} */
                         sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
                         preReminder?: boolean;
+                        days?: number[];
                     };
                     evening?: {
                         enabled?: boolean;
@@ -13492,6 +13749,7 @@ export interface operations {
                         /** @enum {string} */
                         sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
                         preReminder?: boolean;
+                        days?: number[];
                     };
                     snoozeMinutes?: number;
                     missedNudge?: boolean;
@@ -16918,6 +17176,25 @@ export interface operations {
             };
         };
     };
+    ScripturePublicController_offline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ScripturePublicController_verse: {
         parameters: {
             query?: never;
@@ -19877,6 +20154,29 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LibraryPublicController_manifest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    bookIds: string[];
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -32227,6 +32527,475 @@ export interface operations {
         };
     };
     AdminModerationTermController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosPublicController_list: {
+        parameters: {
+            query?: {
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                tradition?: "general" | "vaishnava" | "shaiva" | "shakta" | "smarta" | "advaita" | "dvaita" | "vishishtadvaita" | "other";
+                tag?: string;
+                language?: "bn" | "en" | "hi" | "sa";
+                q?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosPublicController_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosPublicController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosUserController_favorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosUserController_favorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                videoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VideosUserController_unfavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                videoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                q?: string;
+                status?: "draft" | "review" | "approved" | "published" | "archived";
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug: string;
+                    title: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    description?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /**
+                     * @default other
+                     * @enum {string}
+                     */
+                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                    /**
+                     * @default general
+                     * @enum {string}
+                     */
+                    tradition?: "general" | "vaishnava" | "shaiva" | "shakta" | "smarta" | "advaita" | "dvaita" | "vishishtadvaita" | "other";
+                    /** @enum {string|null} */
+                    language?: "bn" | "en" | "hi" | "sa" | null;
+                    /**
+                     * @default upload
+                     * @enum {string}
+                     */
+                    provider?: "upload" | "youtube" | "vimeo" | "url";
+                    videoKey?: string | null;
+                    /** Format: uri */
+                    externalUrl?: string | null;
+                    thumbnailKey?: string | null;
+                    durationSeconds?: number | null;
+                    speaker?: string | null;
+                    /** @default [] */
+                    tags?: string[];
+                    /** @default 0 */
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_export: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+                category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slug?: string;
+                    title?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    description?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /** @enum {string} */
+                    category?: "discourse" | "guided_practice" | "pranayam" | "yoga" | "scripture" | "sanskrit" | "bhajan" | "festival" | "kids" | "other";
+                    /** @enum {string} */
+                    tradition?: "general" | "vaishnava" | "shaiva" | "shakta" | "smarta" | "advaita" | "dvaita" | "vishishtadvaita" | "other";
+                    /** @enum {string|null} */
+                    language?: "bn" | "en" | "hi" | "sa" | null;
+                    /** @enum {string} */
+                    provider?: "upload" | "youtube" | "vimeo" | "url";
+                    videoKey?: string | null;
+                    /** Format: uri */
+                    externalUrl?: string | null;
+                    thumbnailKey?: string | null;
+                    durationSeconds?: number | null;
+                    speaker?: string | null;
+                    tags?: string[];
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license?: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rows?: {
+                        [key: string]: unknown;
+                    }[];
+                    csv?: string;
+                    /** @default false */
+                    dryRun?: boolean;
+                    defaults?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_bulkTransition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminVideoController_restore: {
         parameters: {
             query?: never;
             header?: never;
