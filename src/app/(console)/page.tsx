@@ -1,11 +1,14 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 import { Bars, ChartCard, TimeColumns, TimeLine, compact, pct, shortDate } from '@/components/charts';
+import { useSession } from '@/components/providers';
 import { ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
 import { api } from '@/lib/api';
-import { humanize, number, show } from '@/lib/format';
+import { contentByModule, contentTotals, donationTotals, type ContentCount, type DonationRow } from '@/lib/dashboard';
+import { humanize, money, number, show } from '@/lib/format';
 
 type Overview = {
   from: string; to: string; dau: number; wau: number; mau: number; stickiness: number;
@@ -59,7 +62,14 @@ function Dashboard() {
         }
       />
       <ErrorBox error={overview.error ?? engagement.error} />
-      {!o || !e ? (
+      {overview.isError || engagement.isError ? (
+        <div className="panel panel-pad">
+          <p className="muted">The dashboard could not load. Check that the API is running, then try again.</p>
+          <button type="button" className="btn btn-sm" style={{ marginTop: 10 }} onClick={() => void Promise.all([overview.refetch(), engagement.refetch()])}>
+            Try again
+          </button>
+        </div>
+      ) : !o || !e ? (
         <Loading />
       ) : (
         <>
@@ -68,7 +78,7 @@ function Dashboard() {
             <Stat label="Active this week" value={number(o.wau)} />
             <Stat label="Active this month" value={number(o.mau)} />
             <Stat label="Daily / monthly" value={pct(o.stickiness)} />
-            <Stat label="Users" value={number(o.totals.users)} />
+            <Stat label="App users" value={number(o.totals.users)} />
             <Stat label="Allow analytics" value={o.totals.users ? pct(o.totals.consented / o.totals.users) : '—'} />
           </dl>
 
@@ -128,7 +138,11 @@ function Dashboard() {
             </section>
           </div>
 
-          <div className="section" style={{ marginTop: 28 }}>
+          <div className="section chart-grid" style={{ marginTop: 28 }}>
+            <ContentInventory />
+            <DonationSummary days={days} />
+          </div>
+          <div className="section">
             <Funnels days={days} />
           </div>
           <div className="section">
@@ -165,16 +179,132 @@ function Breakdown({ title, rows }: { title: string; rows: [string, number][] })
   );
 }
 
+function ContentInventory() {
+  const [all, setAll] = useState(false);
+  const q = useQuery({ queryKey: ['dash-content'], queryFn: () => api<ContentCount[]>('/admin/dashboard/content') });
+  const t = q.data ? contentTotals(q.data) : null;
+  return (
+    <section className="panel panel-pad" aria-label="Content">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <h2>Content</h2>
+        <button type="button" className="btn btn-sm btn-ghost" aria-pressed={all} onClick={() => setAll((v) => !v)}>
+          {all ? 'Hide empty types' : 'Show empty types'}
+        </button>
+      </div>
+      <ErrorBox error={q.error} />
+      {q.isLoading ? <Loading /> : null}
+      {t && q.data ? (
+        <>
+          <dl className="stat-row" style={{ margin: '10px 0 14px' }}>
+            <Stat label="Items" value={number(t.total)} />
+            <Stat label="Live" value={number(t.published)} />
+            <Stat label="Waiting for review" value={t.inReview ? <Link href="/review">{number(t.inReview)}</Link> : '0'} />
+            <Stat label="Drafts" value={number(t.drafts)} />
+          </dl>
+          <div style={{ maxHeight: 360, overflowY: 'auto' }}>
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th style={{ textAlign: 'right' }}>Total</th>
+                  <th style={{ textAlign: 'right' }}>Live</th>
+                  <th style={{ textAlign: 'right' }}>In review</th>
+                  <th style={{ textAlign: 'right' }}>Draft</th>
+                </tr>
+              </thead>
+              <tbody>
+                {contentByModule(q.data, all).flatMap(([module, types]) =>
+                  types.map((c, i) => (
+                    <tr key={c.entityType}>
+                      <td>
+                        {i === 0 ? <div className="muted small">{humanize(module)}</div> : null}
+                        {c.path ? <Link className="row-link" href={`/c/${c.path}`}>{humanize(c.entityType)}</Link> : humanize(c.entityType)}
+                      </td>
+                      <td className="num" style={{ textAlign: 'right' }}>{number(c.total)}</td>
+                      <td className="num" style={{ textAlign: 'right' }}>{number(c.workflow ? (c.byStatus.published ?? 0) : c.total)}</td>
+                      <td className="num" style={{ textAlign: 'right' }}>{c.workflow ? number(c.byStatus.review ?? 0) : '—'}</td>
+                      <td className="num" style={{ textAlign: 'right' }}>{c.workflow ? number(c.byStatus.draft ?? 0) : '—'}</td>
+                    </tr>
+                  )),
+                )}
+              </tbody>
+            </table>
+            {!contentByModule(q.data, all).length ? <p className="muted small">No content yet. Run the seed or add items from the sidebar.</p> : null}
+          </div>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function DonationSummary({ days }: { days: number }) {
+  const { can } = useSession();
+  const allowed = can('donations');
+  // Whole UTC days: from the start of the first day to the end of today.
+  const to = new Date();
+  to.setUTCHours(24, 0, 0, 0);
+  const from = new Date(to.getTime() - days * 86_400_000);
+  const q = useQuery({
+    queryKey: ['dash-donations', days, to.toISOString()],
+    queryFn: () => api<{ rows: DonationRow[] }>('/admin/donations/report', { query: { from: from.toISOString(), to: to.toISOString(), groupBy: 'currency' } }),
+    enabled: allowed,
+  });
+  if (!allowed) return null;
+  const rows = q.data ? donationTotals(q.data.rows) : [];
+  return (
+    <section className="panel panel-pad" aria-label="Donations">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <h2>Donations</h2>
+        <Link className="btn btn-sm btn-ghost" href="/donations">
+          All donations
+        </Link>
+      </div>
+      <p className="muted small" style={{ marginBottom: 10 }}>
+        Confirmed payments in the last {days} days, by currency. Refunds are shown separately.
+      </p>
+      <ErrorBox error={q.error} />
+      {q.isLoading ? (
+        <Loading />
+      ) : rows.length ? (
+        <table className="data">
+          <thead>
+            <tr>
+              <th>Currency</th>
+              <th style={{ textAlign: 'right' }}>Donations</th>
+              <th style={{ textAlign: 'right' }}>Amount</th>
+              <th style={{ textAlign: 'right' }}>Refunded</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.currency}>
+                <td>{r.currency}</td>
+                <td className="num" style={{ textAlign: 'right' }}>{number(r.count)}</td>
+                <td className="num" style={{ textAlign: 'right' }}>{money(r.amount, r.currency)}</td>
+                <td className="num" style={{ textAlign: 'right' }}>{r.refundedCount ? `${money(r.refundedAmount, r.currency)} (${r.refundedCount})` : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : q.isSuccess ? (
+        <p className="empty">No donations in this period.</p>
+      ) : null}
+    </section>
+  );
+}
+
 function Funnels({ days }: { days: number }) {
   const list = useQuery({ queryKey: ['funnels'], queryFn: () => api<{ key: string; label: string }[]>('/admin/dashboard/funnels') });
   const [name, setName] = useState<string | null>(null);
   const current = name ?? list.data?.[0]?.key ?? null;
   const funnel = useQuery({ queryKey: ['funnel', current, days], queryFn: () => api<Funnel>(`/admin/dashboard/funnels/${current}`, { query: { days } }), enabled: !!current });
+  if (list.error) return <ErrorBox error={list.error} />;
   if (!list.data?.length) return null;
   return (
     <>
       <h2 style={{ marginBottom: 10 }}>Funnels</h2>
       <Tabs value={current ?? ''} onChange={setName} tabs={list.data.map((f) => ({ value: f.key, label: f.label }))} />
+      <ErrorBox error={funnel.error} />
       {funnel.data ? (
         <ChartCard
           title={funnel.data.label}
@@ -183,9 +313,9 @@ function Funnels({ days }: { days: number }) {
         >
           <Bars data={funnel.data.steps.map((s) => ({ label: stepLabel(s), actors: s.actors }))} label="label" value="actors" />
         </ChartCard>
-      ) : (
+      ) : funnel.isLoading ? (
         <Loading />
-      )}
+      ) : null}
     </>
   );
 }
@@ -209,6 +339,7 @@ function PopularContent({ days }: { days: number }) {
     <>
       <h2 style={{ marginBottom: 10 }}>Most used content</h2>
       <Tabs value={tab} onChange={setTab} tabs={POPULAR_TABS.map((t) => ({ value: t.value, label: t.label }))} />
+      <ErrorBox error={data.error} />
       <div className="table-wrap">
         <table className="data">
           <thead>
@@ -234,7 +365,7 @@ function PopularContent({ days }: { days: number }) {
             ))}
           </tbody>
         </table>
-        {!rows.length ? <div className="empty">{data.isLoading ? 'Loading…' : 'Nothing used in this period yet.'}</div> : null}
+        {!rows.length ? <div className="empty">{data.isLoading ? 'Loading…' : data.isError ? 'Could not load this list.' : 'Nothing used in this period yet.'}</div> : null}
       </div>
     </>
   );

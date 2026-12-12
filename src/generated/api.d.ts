@@ -11060,6 +11060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/dashboard/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_content"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard/history": {
         parameters: {
             query?: never;
@@ -33175,6 +33191,23 @@ export interface operations {
                 days?: number;
                 limit?: number;
             };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DashboardController_content: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
