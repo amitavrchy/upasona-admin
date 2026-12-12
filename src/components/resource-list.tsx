@@ -10,6 +10,7 @@ import { SHARED_REFS, type Resource } from '@/lib/resources';
 import { useOperation, type ApiParam } from '@/lib/use-schema';
 import { ImportDialog } from './import-dialog';
 import { errorText, useSession, useToast } from './providers';
+import { useT, type T } from './locale';
 import { RefSelect } from './ref-select';
 import { Badge, ErrorBox, Loading, PageHeader } from './ui';
 
@@ -20,8 +21,12 @@ const RESERVED = new Set(['limit', 'cursor', 'q', 'status']);
 export function ResourceList({ res }: { res: Resource }) {
   const { can, typeOf } = useSession();
   const toast = useToast();
+  const t = useT();
   const qc = useQueryClient();
   const type = typeOf(res.path);
+  const title = t(res.title);
+  // Translated titles double as the singular noun in Bangla and Hindi.
+  const thing = title !== res.title ? title : res.singular;
   const refs = { ...SHARED_REFS, ...res.refs };
   const [q, setQ] = useState('');
   const query = useDeferredValue(q);
@@ -45,7 +50,12 @@ export function ResourceList({ res }: { res: Resource }) {
   const bulk = async (to: string) => {
     try {
       const out = await api<{ moved: number; failed: number; results: { error?: string }[] }>(`/admin/${res.path}/transition`, { body: { ids: [...selected], to } });
-      toast(out.failed ? `${out.moved} moved, ${out.failed} could not move: ${out.results.find((r) => r.error)?.error}` : `${out.moved} moved to ${to}`, out.failed ? 'error' : 'ok');
+      toast(
+        out.failed
+          ? t('{done} moved, {failed} could not move: {error}', { done: out.moved, failed: out.failed, error: out.results.find((r) => r.error)?.error ?? '' })
+          : t('{done} moved to {to}', { done: out.moved, to: t(humanize(to)) }),
+        out.failed ? 'error' : 'ok',
+      );
       setSelected(new Set());
       refresh();
     } catch (e) {
@@ -68,20 +78,20 @@ export function ResourceList({ res }: { res: Resource }) {
   return (
     <>
       <PageHeader
-        title={res.title}
+        title={title}
         intro={res.hint}
         actions={
           <>
             <button type="button" className="btn" onClick={() => exportAs('csv')}>
-              Export CSV
+              {t('Export CSV')}
             </button>
             <button type="button" className="btn" onClick={() => exportAs('json')}>
-              Export JSON
+              {t('Export JSON')}
             </button>
             {can(res.module, 'write') ? <ImportDialog path={res.path} title={res.title} onDone={refresh} /> : null}
             {can(res.module, 'write') ? (
               <Link className="btn btn-primary" href={`/c/${res.path}/new`}>
-                New {res.singular}
+                {t('New {thing}', { thing })}
               </Link>
             ) : null}
           </>
@@ -89,45 +99,45 @@ export function ResourceList({ res }: { res: Resource }) {
       />
 
       <div className="filters">
-        <input className="input" type="search" placeholder={`Search ${res.title.toLowerCase()}`} aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input" type="search" placeholder={t('Search {things}', { things: title.toLowerCase() })} aria-label={t('Search')} value={q} onChange={(e) => setQ(e.target.value)} />
         {workflow ? (
-          <select className="select" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Any status</option>
+          <select className="select" aria-label={t('Status')} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">{t('Any status')}</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {humanize(s)}
+                {t(humanize(s))}
               </option>
             ))}
           </select>
         ) : null}
         {extraParams.map((p) => (
-          <FilterControl key={p.name} param={p} refs={refs} value={filters[p.name] ?? ''} onChange={(v) => setFilters((f) => ({ ...f, [p.name]: v }))} />
+          <FilterControl key={p.name} t={t} param={p} refs={refs} value={filters[p.name] ?? ''} onChange={(v) => setFilters((f) => ({ ...f, [p.name]: v }))} />
         ))}
       </div>
 
       {selected.size ? (
         <div className="note-box actions" style={{ marginBottom: 12 }}>
-          <strong>{selected.size} selected</strong>
+          <strong>{t('{count} selected', { count: selected.size })}</strong>
           <button type="button" className="btn btn-sm" onClick={() => bulk('review')}>
-            Send for review
+            {t('Send for review')}
           </button>
           {can(res.module, 'review') ? (
             <button type="button" className="btn btn-sm" onClick={() => bulk('approved')}>
-              Approve
+              {t('Approve')}
             </button>
           ) : null}
           {can(res.module, 'publish') ? (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => bulk('published')}>
-              Publish
+              {t('Publish')}
             </button>
           ) : null}
           {can(res.module, 'publish') ? (
             <button type="button" className="btn btn-sm" onClick={() => bulk('archived')}>
-              Archive
+              {t('Archive')}
             </button>
           ) : null}
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSelected(new Set())}>
-            Clear
+            {t('Clear')}
           </button>
         </div>
       ) : null}
@@ -142,11 +152,11 @@ export function ResourceList({ res }: { res: Resource }) {
               <tr>
                 {workflow ? (
                   <th style={{ width: 36 }}>
-                    <input type="checkbox" aria-label="Select all" checked={allChecked} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} />
+                    <input type="checkbox" aria-label={t('Select all')} checked={allChecked} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} />
                   </th>
                 ) : null}
                 {columns.map((c) => (
-                  <th key={c}>{humanize(c)}</th>
+                  <th key={c}>{t(humanize(c))}</th>
                 ))}
               </tr>
             </thead>
@@ -157,7 +167,7 @@ export function ResourceList({ res }: { res: Resource }) {
                     <td>
                       <input
                         type="checkbox"
-                        aria-label={`Select ${rowLabel(row, type?.labelField)}`}
+                        aria-label={t('Select {item}', { item: rowLabel(row, type?.labelField) })}
                         checked={selected.has(row.id)}
                         onChange={(e) =>
                           setSelected((s) => {
@@ -174,7 +184,7 @@ export function ResourceList({ res }: { res: Resource }) {
                     <td key={c} className={i === 0 ? undefined : 'clip'}>
                       {i === 0 ? (
                         <Link className="row-link" href={`/c/${res.path}/${row.id}`}>
-                          {show(row[c]) === '—' ? rowLabel(row, type?.labelField) || 'Untitled' : show(row[c])}
+                          {show(row[c]) === '—' ? rowLabel(row, type?.labelField) || t('Untitled') : show(row[c])}
                         </Link>
                       ) : (
                         <Cell column={c} value={row[c]} refs={refs} />
@@ -187,14 +197,14 @@ export function ResourceList({ res }: { res: Resource }) {
           </table>
           {!rows.length ? (
             <div className="empty">
-              {query || status || Object.values(filters).some(Boolean) ? 'Nothing matches these filters.' : `No ${res.title.toLowerCase()} yet.`}
+              {query || status || Object.values(filters).some(Boolean) ? t('Nothing matches these filters.') : t('Nothing here yet.')}
               {can(res.module, 'write') && !query ? (
                 <>
                   {' '}
                   <Link href={`/c/${res.path}/new`} className="row-link">
-                    Add the first {res.singular}
+                    {t('Add the first one')}
                   </Link>{' '}
-                  or import a file.
+                  {t('or import a file.')}
                 </>
               ) : null}
             </div>
@@ -203,11 +213,12 @@ export function ResourceList({ res }: { res: Resource }) {
       )}
       <div className="table-foot">
         <span>
-          {rows.length} shown{list.hasNextPage ? ', more available' : ''}
+          {t('{count} shown', { count: rows.length })}
+          {list.hasNextPage ? t(', more available') : ''}
         </span>
         {list.hasNextPage ? (
           <button type="button" className="btn btn-sm" disabled={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>
-            {list.isFetchingNextPage ? 'Loading…' : 'Load more'}
+            {list.isFetchingNextPage ? t('Loading…') : t('Load more')}
           </button>
         ) : null}
       </div>
@@ -224,20 +235,21 @@ function Cell({ column, value, refs }: { column: string; value: unknown; refs: R
 /** Shows the label of a referenced row (cached per id). */
 export function RefLabel({ resource, id }: { resource: string; id: string }) {
   const { typeOf } = useSession();
+  const t = useT();
   const row = useQuery({ queryKey: ['row', resource, id], queryFn: () => api<Row>(`/admin/${resource}/${id}`), staleTime: 60_000 });
   return (
     <Link href={`/c/${resource}/${id}`} className="muted">
-      {row.data ? rowLabel(row.data, typeOf(resource)?.labelField) : row.isError ? 'Missing' : '…'}
+      {row.data ? rowLabel(row.data, typeOf(resource)?.labelField) : row.isError ? t('Missing') : '…'}
     </Link>
   );
 }
 
-function FilterControl({ param, refs, value, onChange }: { param: ApiParam; refs: Record<string, string>; value: string; onChange: (v: string) => void }) {
+function FilterControl({ t, param, refs, value, onChange }: { t: T; param: ApiParam; refs: Record<string, string>; value: string; onChange: (v: string) => void }) {
   const s = param.schema ?? {};
   if (s.enum) {
     return (
       <select className="select" aria-label={humanize(param.name)} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">Any {humanize(param.name).toLowerCase()}</option>
+        <option value="">{t('Any {field}', { field: humanize(param.name).toLowerCase() })}</option>
         {s.enum.map((o) => (
           <option key={String(o)} value={String(o)}>
             {humanize(String(o))}

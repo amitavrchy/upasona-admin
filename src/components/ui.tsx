@@ -3,6 +3,7 @@
 import * as RD from '@radix-ui/react-dialog';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { useT, useUiLocale } from './locale';
 import { useSession } from './providers';
 import type { AdminAction, AdminModule } from '@/lib/resources';
 import { humanize } from '@/lib/format';
@@ -30,8 +31,9 @@ export function PageHeader({ title, intro, crumbs, actions }: { title: ReactNode
 }
 
 export function Badge({ value, label }: { value: string | null | undefined; label?: string }) {
+  const t = useT();
   if (!value) return <span className="muted">—</span>;
-  return <span className={`badge badge-${value}`}>{label ?? humanize(value)}</span>;
+  return <span className={`badge badge-${value}`}>{label ?? t(humanize(value))}</span>;
 }
 
 export function ErrorBox({ error }: { error: unknown }) {
@@ -47,10 +49,11 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="empty">{children}</div>;
 }
 
-export function Loading({ label = 'Loading…' }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const t = useT();
   return (
     <div className="empty" aria-busy="true">
-      {label}
+      {label ?? t('Loading…')}
     </div>
   );
 }
@@ -58,12 +61,18 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
 /** Shows children only to roles holding the permission; otherwise an explanation. */
 export function Gate({ module, action = 'read', children }: { module: AdminModule; action?: AdminAction; children: ReactNode }) {
   const { can, ready } = useSession();
+  const t = useT();
+  const locale = useUiLocale();
   if (!ready) return <Loading />;
   if (!can(module, action)) {
     return (
       <div className="panel panel-pad">
-        <h2>No access</h2>
-        <p className="muted">Your role cannot {action} {humanize(module).toLowerCase()}. A super admin can change this under Roles and permissions.</p>
+        <h2>{t('No access')}</h2>
+        <p className="muted">
+          {locale === 'en'
+            ? `Your role cannot ${action} ${humanize(module).toLowerCase()}. A super admin can change this under Roles and permissions.`
+            : t('Your role cannot open this page. A super admin can change this under Roles and permissions.')}
+        </p>
       </div>
     );
   }
@@ -71,6 +80,7 @@ export function Gate({ module, action = 'read', children }: { module: AdminModul
 }
 
 export function Dialog({ open, onOpenChange, title, description, wide, children }: { open: boolean; onOpenChange: (v: boolean) => void; title: string; description?: string; wide?: boolean; children: ReactNode }) {
+  const t = useT();
   return (
     <RD.Root open={open} onOpenChange={onOpenChange}>
       <RD.Portal>
@@ -87,8 +97,8 @@ export function Dialog({ open, onOpenChange, title, description, wide, children 
                 <RD.Description className="sr-only">{title}</RD.Description>
               )}
             </div>
-            <RD.Close className="btn btn-ghost btn-sm" aria-label="Close">
-              Close
+            <RD.Close className="btn btn-ghost btn-sm">
+              {t('Close')}
             </RD.Close>
           </div>
           {children}
@@ -119,6 +129,7 @@ export function ConfirmButton({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [reason, setReason] = useState('');
+  const t = useT();
   return (
     <>
       <button type="button" className={`btn${danger ? ' btn-danger' : ''}${small ? ' btn-sm' : ''}`} disabled={disabled} onClick={() => setOpen(true)}>
@@ -146,10 +157,10 @@ export function ConfirmButton({
               }
             }}
           >
-            {busy ? 'Working…' : label}
+            {busy ? t('Working…') : label}
           </button>
           <button type="button" className="btn" onClick={() => setOpen(false)}>
-            Keep as is
+            {t('Keep as is')}
           </button>
         </div>
       </Dialog>

@@ -2,6 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
+import { LanguageSelect, useT } from '@/components/locale';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 function LoginForm() {
   const params = useSearchParams();
@@ -11,6 +13,7 @@ function LoginForm() {
   const [step, setStep] = useState<'ask' | 'code'>('ask');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const t = useT();
 
   const post = async (url: string, body: unknown) => {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -44,30 +47,30 @@ function LoginForm() {
       }}
     >
       <div>
-        <h1>Sign in</h1>
-        <p className="muted small">For Upasona staff. We send a six-digit code to your email or phone.</p>
+        <h1>{t('Sign in')}</h1>
+        <p className="muted small">{t('For Upasona staff. We send a six-digit code to your email or phone.')}</p>
       </div>
       {step === 'ask' ? (
         <>
-          <div className="actions" role="radiogroup" aria-label="Where to send the code">
+          <div className="actions" role="radiogroup" aria-label={t('Where to send the code')}>
             <label className="check">
-              <input type="radio" name="channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> Email
+              <input type="radio" name="channel" checked={channel === 'email'} onChange={() => setChannel('email')} /> {t('Email')}
             </label>
             <label className="check">
-              <input type="radio" name="channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> Phone
+              <input type="radio" name="channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> {t('Phone')}
             </label>
           </div>
           <div className="field">
-            <label htmlFor="dest">{channel === 'email' ? 'Work email' : 'Phone number with country code'}</label>
+            <label htmlFor="dest">{channel === 'email' ? t('Work email') : t('Phone number with country code')}</label>
             <input id="dest" className="input" type={channel === 'email' ? 'email' : 'tel'} autoComplete={channel === 'email' ? 'email' : 'tel'} required value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={channel === 'email' ? 'you@example.org' : '+8801…'} />
           </div>
         </>
       ) : (
         <div className="field">
-          <label htmlFor="code">Code sent to {destination}</label>
+          <label htmlFor="code">{t('Code sent to {to}', { to: destination })}</label>
           <input id="code" className="input num" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} autoFocus />
           <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setStep('ask')}>
-            Use a different address
+            {t('Use a different address')}
           </button>
         </div>
       )}
@@ -77,7 +80,7 @@ function LoginForm() {
         </div>
       ) : null}
       <button className="btn btn-primary" disabled={busy}>
-        {busy ? 'Please wait…' : step === 'ask' ? 'Send code' : 'Sign in'}
+        {busy ? t('Please wait…') : step === 'ask' ? t('Send code') : t('Sign in')}
       </button>
     </form>
   );
@@ -101,6 +104,10 @@ export default function LoginPage() {
         </p>
       </aside>
       <main className="login-main">
+        <div className="actions" style={{ position: 'absolute', top: 16, right: 16 }}>
+          <LanguageSelect />
+          <ThemeToggle />
+        </div>
         <Suspense>
           <LoginForm />
         </Suspense>

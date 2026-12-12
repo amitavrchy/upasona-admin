@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { api, download } from '@/lib/api';
 import { errorText, useToast } from './providers';
 import { RefSelect } from './ref-select';
+import { useT } from './locale';
 import { Dialog } from './ui';
 
 type Report = { total: number; valid: number; created?: number; imported?: number; applied?: number; errors: { row: number; field?: string; message: string }[]; warnings?: { row: number; message: string }[] };
@@ -35,6 +36,7 @@ export function ImportDialog({
   description?: string;
 }) {
   const toast = useToast();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [format, setFormat] = useState<'csv' | 'json'>('csv');
@@ -80,7 +82,7 @@ export function ImportDialog({
   return (
     <>
       <button type="button" className="btn" onClick={() => setOpen(true)}>
-        Import
+        {t('Import')}
       </button>
       <Dialog open={open} onOpenChange={setOpen} title={`Import ${title.toLowerCase()}`} description={description} wide>
         <div className="grid-form">

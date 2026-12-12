@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import type { AdminModule } from '@/lib/resources';
 import { errorText, useSession, useToast } from './providers';
+import { useT } from './locale';
 import { Dialog } from './ui';
 
 type Status = 'draft' | 'review' | 'approved' | 'published' | 'archived';
@@ -37,6 +38,7 @@ const MOVES: Record<Status, Move[]> = {
 export function WorkflowRail({ path, module, row, onChanged }: { path: string; module: AdminModule; row: { id: string; status: Status; publishAt?: string | null; publishedAt?: string | null; version?: number }; onChanged: () => void }) {
   const { can } = useSession();
   const toast = useToast();
+  const t = useT();
   const [move, setMove] = useState<Move | null>(null);
   const [note, setNote] = useState('');
   const [publishAt, setPublishAt] = useState('');
@@ -48,7 +50,7 @@ export function WorkflowRail({ path, module, row, onChanged }: { path: string; m
     setBusy(true);
     try {
       const res = await api<{ status: Status }>(`/admin/${path}/${row.id}/transition`, { body: { to: m.to, note: opts.note || undefined, publishAt: opts.publishAt ? new Date(opts.publishAt).toISOString() : undefined } });
-      toast(res.status === 'approved' && m.to === 'published' ? 'Scheduled for publishing' : `${m.label} done`);
+      toast(res.status === 'approved' && m.to === 'published' ? t('Scheduled for publishing') : t('{action} done', { action: t(m.label) }));
       setMove(null);
       setNote('');
       setPublishAt('');
@@ -61,17 +63,21 @@ export function WorkflowRail({ path, module, row, onChanged }: { path: string; m
   };
 
   return (
-    <section className="rail" aria-label="Workflow">
+    <section className="rail" aria-label={t('Workflow')}>
       {STEPS.map((s, i) => (
         <div key={s.status} className={`rail-step${row.status === 'archived' ? ' archived' : i < idx ? ' done' : i === idx ? ' current' : ''}`}>
-          <strong>{s.label}</strong>
+          <strong>{t(s.label)}</strong>
           <span>
-            {i === idx && s.status === 'published' && row.publishedAt ? `Since ${dateTime(row.publishedAt)}` : i === idx && s.status === 'approved' && row.publishAt ? `Publishes ${dateTime(row.publishAt)}` : s.hint}
+            {i === idx && s.status === 'published' && row.publishedAt
+              ? t('Since {when}', { when: dateTime(row.publishedAt) })
+              : i === idx && s.status === 'approved' && row.publishAt
+                ? t('Publishes {when}', { when: dateTime(row.publishAt) })
+                : t(s.hint)}
           </span>
         </div>
       ))}
       <div className="rail-bar">
-        {row.status === 'archived' ? <span className="badge badge-archived">Archived</span> : null}
+        {row.status === 'archived' ? <span className="badge badge-archived">{t('Archived')}</span> : null}
         {row.version ? <span className="muted small">Version {row.version}</span> : null}
         {allowed.map((m) => (
           <button
@@ -81,26 +87,26 @@ export function WorkflowRail({ path, module, row, onChanged }: { path: string; m
             className={`btn btn-sm${m.primary ? ' btn-primary' : ''}${m.danger ? ' btn-danger' : ''}`}
             onClick={() => (m.note || m.schedule ? setMove(m) : run(m))}
           >
-            {m.label}
+            {t(m.label)}
           </button>
         ))}
-        {!allowed.length ? <span className="muted small">Your role cannot move this item from here.</span> : null}
+        {!allowed.length ? <span className="muted small">{t('Your role cannot move this item from here.')}</span> : null}
       </div>
-      <Dialog open={!!move} onOpenChange={(v) => !v && setMove(null)} title={move?.label ?? ''} description={move?.schedule ? 'Publish now, or pick a time and it goes live then.' : 'The note is kept in the version history.'}>
+      <Dialog open={!!move} onOpenChange={(v) => !v && setMove(null)} title={move ? t(move.label) : ''} description={move?.schedule ? t('Publish now, or pick a time and it goes live then.') : t('The note is kept in the version history.')}>
         <div className="grid-form">
           {move?.schedule ? (
             <div className="field">
-              <label htmlFor="publish-at">Publish at (optional)</label>
+              <label htmlFor="publish-at">{t('Publish at (optional)')}</label>
               <input id="publish-at" type="datetime-local" className="input" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} />
             </div>
           ) : null}
           <div className="field span-all">
-            <label htmlFor="move-note">Note</label>
-            <textarea id="move-note" className="textarea" value={note} onChange={(e) => setNote(e.target.value)} placeholder={move?.to === 'draft' ? 'What needs to change' : undefined} />
+            <label htmlFor="move-note">{t('Note')}</label>
+            <textarea id="move-note" className="textarea" value={note} onChange={(e) => setNote(e.target.value)} placeholder={move?.to === 'draft' ? t('What needs to change') : undefined} />
           </div>
           <div className="actions span-all">
             <button type="button" className={`btn ${move?.danger ? 'btn-danger' : 'btn-primary'}`} disabled={busy} onClick={() => move && run(move, { note, publishAt })}>
-              {move?.schedule && publishAt ? 'Schedule' : move?.label}
+              {move?.schedule && publishAt ? t('Schedule') : move ? t(move.label) : ''}
             </button>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { dateTime, humanize } from '@/lib/format';
 import { rowLabel } from '@/lib/labels';
 import { SHARED_REFS, type Resource } from '@/lib/resources';
 import { useOperation } from '@/lib/use-schema';
+import { useT } from './locale';
 import { ResourceExtras } from './resource-extras';
 import { errorText, useSession, useToast } from './providers';
 import { SchemaForm, errorsFrom, initialValue, toBody, type FormErrors } from './schema-form';
@@ -22,6 +23,7 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
   const router = useRouter();
   const qc = useQueryClient();
   const toast = useToast();
+  const t = useT();
   const { can, typeOf } = useSession();
   const type = typeOf(res.path);
   const refs = useMemo(() => ({ ...SHARED_REFS, ...res.refs }), [res.refs]);
@@ -56,7 +58,7 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
       const saved = id
         ? await api<Row>(`/admin/${res.path}/${id}`, { method: 'PATCH', body: changedOnly(body, row.data) })
         : await api<Row>(`/admin/${res.path}`, { body });
-      toast(id ? 'Changes saved' : `${humanize(res.singular)} created as a draft`);
+      toast(id ? t('Changes saved') : t('Created as a draft'));
       qc.invalidateQueries({ queryKey: ['list', res.path] });
       qc.setQueryData(['row', res.path, saved.id], saved);
       if (!id) router.replace(`/c/${res.path}/${saved.id}`);
@@ -78,26 +80,26 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
   if (createOp.isLoading || (id && row.isLoading)) return <Loading />;
   if (createOp.error || row.error) return <ErrorBox error={createOp.error ?? row.error} />;
 
-  const title = id ? rowLabel(row.data, type?.labelField) || humanize(res.singular) : `New ${res.singular}`;
+  const title = id ? rowLabel(row.data, type?.labelField) || humanize(res.singular) : t('New {thing}', { thing: t(res.title) !== res.title ? t(res.title) : res.singular });
   const workflow = !!id && !!row.data?.status && (type?.workflow ?? true);
 
   return (
     <>
       <PageHeader
-        crumbs={[{ label: res.title, href: `/c/${res.path}` }]}
+        crumbs={[{ label: t(res.title), href: `/c/${res.path}` }]}
         title={title}
-        intro={id && row.data?.updatedAt ? `Last changed ${dateTime(row.data.updatedAt as string)}` : 'Saved as a draft. Send it for review when it is ready.'}
+        intro={id && row.data?.updatedAt ? t('Last changed {when}', { when: dateTime(row.data.updatedAt as string) }) : t('Saved as a draft. Send it for review when it is ready.')}
         actions={
           <>
             {id && can(res.module, 'delete') ? (
               <ConfirmButton
                 danger
-                label="Delete"
-                confirm={`This removes the ${res.singular} for good. Items that refer to it may block the delete.`}
+                label={t('Delete')}
+                confirm={t('This removes the item for good. Items that refer to it may block the delete.')}
                 onConfirm={async () => {
                   try {
                     await api(`/admin/${res.path}/${id}`, { method: 'DELETE' });
-                    toast('Deleted');
+                    toast(t('Deleted'));
                     qc.invalidateQueries({ queryKey: ['list', res.path] });
                     router.push(`/c/${res.path}`);
                   } catch (e) {
@@ -108,7 +110,7 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
             ) : null}
             {editable ? (
               <button type="button" className="btn btn-primary" disabled={saving || !value} onClick={save}>
-                {saving ? 'Saving…' : id ? 'Save changes' : `Create ${res.singular}`}
+                {saving ? t('Saving…') : id ? t('Save changes') : t('Create')}
               </button>
             ) : null}
           </>
@@ -129,11 +131,11 @@ export function ResourceEditor({ res, id }: { res: Resource; id: string | null }
             void save();
           }}
         >
-          {!editable ? <p className="note-box" style={{ marginBottom: 14 }}>{row.data?.status === 'published' ? 'Published items can only be edited by roles with publish permission.' : 'Your role can view this but not change it.'}</p> : null}
+          {!editable ? <p className="note-box" style={{ marginBottom: 14 }}>{row.data?.status === 'published' ? t('Published items can only be edited by roles with publish permission.') : t('Your role can view this but not change it.')}</p> : null}
           <fieldset disabled={!editable} style={{ border: 0, padding: 0, margin: 0 }}>
             {schema && value ? <SchemaForm schema={schema} value={value} onChange={setValue} refs={refs} errors={errors} /> : null}
           </fieldset>
-          {Object.keys(errors).length ? <p className="err" style={{ marginTop: 12 }}>Some fields need attention. They are marked above.</p> : null}
+          {Object.keys(errors).length ? <p className="err" style={{ marginTop: 12 }}>{t('Some fields need attention. They are marked above.')}</p> : null}
         </form>
         {id && row.data ? (
           <aside style={{ display: 'grid', gap: 16 }}>

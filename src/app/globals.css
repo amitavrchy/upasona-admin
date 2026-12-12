@@ -263,7 +263,7 @@
   .login { min-height: 100vh; display: grid; grid-template-columns: minmax(320px, 440px) 1fr; }
   .login-side { background: var(--color-chrome); color: #d7d9ea; padding: 48px 44px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
   .login-side blockquote { font-family: var(--font-deva); font-size: 1.35rem; line-height: 1.6; color: #fff; }
-  .login-main { display: grid; place-items: center; padding: 32px; }
+  .login-main { position: relative; display: grid; place-items: center; padding: 64px 32px 32px; }
 
   @media (max-width: 900px) {
     .shell { grid-template-columns: 1fr; }

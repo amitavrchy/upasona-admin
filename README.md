@@ -31,6 +31,7 @@ The staff console for Upasona, a daily spiritual companion app. Editors, reviewe
   - `src/lib/resources.ts` lists each content type: its path, list columns and references.
   - `SchemaForm` builds the form from the request schema, including localized fields (bn, en, hi, sa side by side; Bangla required), references, media pickers and nested lists.
 - **Permissions:** the sidebar and buttons follow the signed-in role's permissions from `/admin/rbac/me`.
+- **Theme and language:** the top bar (and the sign-in page) switches between system, light and dark themes and between English, Bangla and Hindi. Both choices are saved per browser (`localStorage`). The theme is applied by an inline script before the first paint. The Bangla and Hindi interface covers the sidebar, content-type names, the shared list, editor and workflow screens, and sign-in (`src/lib/i18n.ts`); form field labels and the specialised tool screens stay in English. Content is always edited in all four languages.
 
 ## Run it locally
 

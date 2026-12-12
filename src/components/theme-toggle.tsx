@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
+import { useT } from './locale';
 import { parsePref, resolveTheme, THEME_KEY, THEME_PREFS, type ThemePref } from '@/lib/theme';
 
-const LABEL: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+const LABEL: Record<ThemePref, string> = { system: 'System theme', light: 'Light theme', dark: 'Dark theme' };
 const EVENT = 'upasona-theme';
 
 function read(): ThemePref {
@@ -31,6 +32,7 @@ function apply(pref: ThemePref) {
 /** Light / dark / system switch, saved per browser (other tabs follow via the storage event). */
 export function ThemeToggle() {
   const pref = useSyncExternalStore(subscribe, read, () => 'system' as ThemePref);
+  const t = useT();
 
   useEffect(() => {
     apply(pref);
@@ -43,7 +45,7 @@ export function ThemeToggle() {
 
   return (
     <label className="theme-toggle">
-      <span className="sr-only">Theme</span>
+      <span className="sr-only">{t('Theme')}</span>
       <select
         className="select"
         value={pref}
@@ -61,7 +63,7 @@ export function ThemeToggle() {
       >
         {THEME_PREFS.map((p) => (
           <option key={p} value={p}>
-            {LABEL[p]} theme
+            {t(LABEL[p])}
           </option>
         ))}
       </select>

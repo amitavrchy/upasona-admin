@@ -6,15 +6,17 @@ import type { ReactNode } from 'react';
 import { NAV } from '@/lib/resources';
 import { humanize } from '@/lib/format';
 import { useSession } from './providers';
+import { LanguageSelect, useT } from './locale';
 import { ThemeToggle } from './theme-toggle';
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { can, role, ready } = useSession();
+  const t = useT();
   const active = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
   return (
     <div className="shell">
-      <aside className="sidebar" aria-label="Console navigation">
+      <aside className="sidebar" aria-label={t('Console navigation')}>
         <Link href="/" className="brand">
           Upasona <small>console</small>
         </Link>
@@ -24,10 +26,10 @@ export function Shell({ children }: { children: ReactNode }) {
             if (!items.length) return null;
             return (
               <div key={group.label} className="nav-group">
-                <p>{group.label}</p>
+                <p>{t(group.label)}</p>
                 {items.map((i) => (
                   <Link key={i.href} href={i.href} className="nav-link" aria-current={active(i.href) ? 'page' : undefined}>
-                    {i.label}
+                    {t(i.label)}
                   </Link>
                 ))}
               </div>
@@ -37,7 +39,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="main">
         <div className="topbar">
-          {role ? <span>Signed in as {humanize(role).toLowerCase()}</span> : null}
+          {role ? <span>{t('Signed in as {role}', { role: humanize(role).toLowerCase() })}</span> : null}
+          <LanguageSelect />
           <ThemeToggle />
           <button
             type="button"
@@ -48,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
               window.location.href = '/login';
             }}
           >
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
         <main>{children}</main>
