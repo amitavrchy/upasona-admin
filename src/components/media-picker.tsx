@@ -8,7 +8,7 @@ import { errorText, useToast } from './providers';
 import { Dialog } from './ui';
 
 const kindFor = (name: string): MediaKind | undefined =>
-  /audio/i.test(name) ? 'audio' : /video/i.test(name) ? 'video' : /pdf/i.test(name) ? 'pdf' : /cover|image|photo|icon/i.test(name) ? 'image' : undefined;
+  /audio/i.test(name) ? 'audio' : /video/i.test(name) ? 'video' : /pdf/i.test(name) ? 'pdf' : /cover|image|photo|icon|thumb/i.test(name) ? 'image' : undefined;
 
 export function UploadForm({ accept, onDone }: { accept?: string; onDone: (asset: MediaAsset) => void }) {
   const toast = useToast();

@@ -4,7 +4,7 @@
 export type AdminModule =
   | 'dashboard' | 'users' | 'roles' | 'audit' | 'media' | 'sources' | 'regions' | 'translations' | 'notifications'
   | 'upasona' | 'pranayam' | 'ashtanga' | 'scripture' | 'daily_content' | 'library' | 'panjika' | 'audio'
-  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'events' | 'forum' | 'settings';
+  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'events' | 'forum' | 'videos' | 'settings';
 
 export type AdminAction = 'read' | 'write' | 'review' | 'publish' | 'delete';
 
@@ -82,6 +82,9 @@ export const RESOURCES: Resource[] = [
   r('panjika/festival-dates', 'Festival dates', 'festival date', 'panjika', ['festivalId', 'regionId', 'date', 'endDate']),
   r('audio/albums', 'Albums', 'album', 'audio', ['title', 'artist', 'tradition', 'status']),
   r('audio/tracks', 'Tracks', 'track', 'audio', ['title', 'artist', 'albumId', 'durationSeconds', 'status']),
+  r('videos', 'Videos', 'video', 'videos', ['title', 'category', 'provider', 'durationSeconds', 'status', 'updatedAt'], {
+    hint: 'Upload a file (provider "upload" with a video key) or link a YouTube, Vimeo or direct HTTPS video URL.',
+  }),
 
   r('quiz/categories', 'Quiz categories', 'category', 'quiz', ['name', 'slug', 'sortOrder']),
   r('quiz/questions', 'Question bank', 'question', 'quiz', ['question', 'difficulty', 'type', 'categoryId', 'status'], { refs: { categoryId: 'quiz/categories' } }),
@@ -163,13 +166,14 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'Calendar and audio',
+    label: 'Calendar and media',
     items: [
       { label: 'Panjika days', href: '/panjika/days', module: 'panjika' },
       c('panjika/festivals'),
       c('panjika/festival-dates'),
       c('audio/albums'),
       c('audio/tracks'),
+      c('videos'),
     ],
   },
   {
