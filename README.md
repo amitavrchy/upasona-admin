@@ -8,7 +8,7 @@ The staff console for Upasona, a daily spiritual companion app. Editors, reviewe
   - upasona sessions and schedules
   - pranayam and ashtanga
   - scripture, Sanskrit, daily mantras and the library
-  - panjika, audio and quiz
+  - panjika, audio, videos and quiz
   - names and kids stories
   - temples, pandits, campaigns, events and forum settings
 - **Workflow:** draft → review → approved → published, scheduled publishing, version history with restore, and one review queue across modules.
@@ -17,7 +17,8 @@ The staff console for Upasona, a daily spiritual companion app. Editors, reviewe
   - **Daily content and calendar:** daily mantra queue, quiz calendar and results, panjika day corrections.
   - **Assistant:** answer log and review, indexed documents, retrieval preview.
   - **Community:** temple submissions, pandit bookings and reviews, donations with refunds and reports, and the forum queue, reports and bans.
-  - **Platform:** dashboard, users, roles and permissions, media library, translations, audit log and settings.
+  - **Notifications:** campaigns with segments, A/B variants, scheduling, per-variant delivery stats and a delivery log (`/notifications/log`).
+  - **Platform:** dashboard (active users, engagement, content inventory by type and status, donations by currency, funnels, popular content), users, roles and permissions, media library, translations, audit log and settings.
 
 ## How it works
 
@@ -57,7 +58,7 @@ pnpm gen:api                    # reads ../upasona-backend/docs/openapi.json, or
 |---|---|
 | `pnpm lint` | ESLint (Next.js core web vitals and TypeScript rules) |
 | `pnpm typecheck` | Generates route types, then runs `tsc` |
-| `pnpm test` | Unit tests (Vitest) for form values, dates and display helpers |
+| `pnpm test` | Unit tests (Vitest) for form values, dates, display helpers, resources, theme, interface translations, campaign stats and dashboard totals |
 | `pnpm build` | Production build (standalone output) |
 | `pnpm test:e2e` | Playwright tests against a running console and API |
 
