@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { NAV } from '@/lib/resources';
 import { humanize } from '@/lib/format';
 import { useSession } from './providers';
+import { ThemeToggle } from './theme-toggle';
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -37,6 +38,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="main">
         <div className="topbar">
           {role ? <span>Signed in as {humanize(role).toLowerCase()}</span> : null}
+          <ThemeToggle />
           <button
             type="button"
             className="btn btn-sm"

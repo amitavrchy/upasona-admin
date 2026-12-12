@@ -8,8 +8,12 @@ import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart,
  * dusk + deep turmeric for two. Text stays in text inks; series colours mark identity only.
  */
 export const SERIES = ['#4C5FD5', '#B07A06'] as const;
-const GRID = '#E8EAF1';
-const AXIS = { fontSize: 12, fill: '#6C718F' };
+// Text, grid and surface colours follow the console theme (CSS variables, light and dark).
+const INK = 'var(--color-ink)';
+const SURFACE = 'var(--color-surface)';
+const CURSOR = 'var(--color-hover)';
+const GRID = 'var(--color-line-soft)';
+const AXIS = { fontSize: 12, fill: 'var(--color-muted)' };
 
 const compact = (n: number) => (Math.abs(n) >= 10_000 ? new Intl.NumberFormat('en', { notation: 'compact' }).format(n) : new Intl.NumberFormat('en').format(n));
 const shortDate = (d: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(new Date(`${d}T00:00:00Z`));
@@ -61,7 +65,7 @@ export function ChartCard({ title, subtitle, table, children }: { title: string;
   );
 }
 
-const tooltipStyle = { borderRadius: 8, border: '1px solid #D9DCE6', fontSize: 13, color: '#1B1F3B' };
+const tooltipStyle = { borderRadius: 8, border: '1px solid var(--color-line)', fontSize: 13, color: INK, background: SURFACE };
 
 /** One series over time: 2px line, end value labelled, crosshair tooltip. */
 export function TimeLine({ data, dataKey, name }: { data: Datum[]; dataKey: string; name: string }) {
@@ -72,7 +76,7 @@ export function TimeLine({ data, dataKey, name }: { data: Datum[]; dataKey: stri
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="date" tickFormatter={shortDate} tick={AXIS} axisLine={{ stroke: GRID }} tickLine={false} minTickGap={24} />
         <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={compact} allowDecimals={false} />
-        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v) => [compact(Number(v)), name]} cursor={{ stroke: '#B0B3C6', strokeWidth: 1 }} />
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} formatter={(v) => [compact(Number(v)), name]} cursor={{ stroke: 'var(--color-out)', strokeWidth: 1 }} />
         <Line
           type="monotone"
           dataKey={dataKey}
@@ -81,11 +85,11 @@ export function TimeLine({ data, dataKey, name }: { data: Datum[]; dataKey: stri
           strokeWidth={2}
           strokeLinecap="round"
           dot={false}
-          activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }}
+          activeDot={{ r: 5, stroke: SURFACE, strokeWidth: 2 }}
           isAnimationActive={false}
           label={(p: { x?: string | number; y?: string | number; index?: number; value?: unknown }) =>
             p.index === last ? (
-              <text x={Number(p.x ?? 0) + 6} y={Number(p.y ?? 0) + 4} fontSize={12} fill="#1B1F3B">
+              <text x={Number(p.x ?? 0) + 6} y={Number(p.y ?? 0) + 4} fontSize={12} fill={INK}>
                 {compact(Number(p.value ?? 0))}
               </text>
             ) : (
@@ -106,8 +110,8 @@ export function TimeColumns({ data, keys }: { data: Datum[]; keys: { key: string
         <CartesianGrid stroke={GRID} vertical={false} />
         <XAxis dataKey="date" tickFormatter={shortDate} tick={AXIS} axisLine={{ stroke: GRID }} tickLine={false} minTickGap={24} />
         <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={compact} allowDecimals={false} />
-        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} cursor={{ fill: '#F1F2F7' }} />
-        {keys.length > 1 ? <Legend iconType="circle" wrapperStyle={{ fontSize: 13, color: '#4A4F73' }} /> : null}
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} cursor={{ fill: CURSOR }} />
+        {keys.length > 1 ? <Legend iconType="circle" wrapperStyle={{ fontSize: 13, color: 'var(--color-ink-soft)' }} /> : null}
         {keys.map((k, i) => (
           <Bar
             key={k.key}
@@ -116,7 +120,7 @@ export function TimeColumns({ data, keys }: { data: Datum[]; keys: { key: string
             stackId={keys.length > 1 ? 'a' : undefined}
             fill={SERIES[i]}
             maxBarSize={24}
-            stroke="#fff"
+            stroke={SURFACE}
             strokeWidth={keys.length > 1 ? 1 : 0}
             radius={i === keys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
             isAnimationActive={false}
@@ -134,13 +138,13 @@ export function Bars({ data, label, value, format = compact, max }: { data: Datu
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 48, bottom: 4, left: 8 }} barCategoryGap="22%">
         <CartesianGrid stroke={GRID} horizontal={false} />
         <XAxis type="number" tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(n) => format(Number(n))} domain={max !== undefined ? [0, max] : [0, 'auto']} allowDecimals={max !== undefined} />
-        <YAxis type="category" dataKey={label} tick={{ ...AXIS, fill: '#1B1F3B' }} axisLine={{ stroke: GRID }} tickLine={false} width={120} />
-        <Tooltip contentStyle={tooltipStyle} formatter={(v) => format(Number(v))} cursor={{ fill: '#F1F2F7' }} />
+        <YAxis type="category" dataKey={label} tick={{ ...AXIS, fill: INK }} axisLine={{ stroke: GRID }} tickLine={false} width={120} />
+        <Tooltip contentStyle={tooltipStyle} formatter={(v) => format(Number(v))} cursor={{ fill: CURSOR }} />
         <Bar dataKey={value} fill={SERIES[0]} maxBarSize={24} radius={[0, 4, 4, 0]} isAnimationActive={false}>
           {data.map((_, i) => (
             <Cell key={i} fill={SERIES[0]} />
           ))}
-          <LabelList dataKey={value} position="right" formatter={(v) => format(Number(v))} style={{ fontSize: 12, fill: '#1B1F3B' }} />
+          <LabelList dataKey={value} position="right" formatter={(v) => format(Number(v))} style={{ fontSize: 12, fill: INK }} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Hind_Siliguri, Noto_Sans_Devanagari } from 'next/font/google';
 import { Providers } from '@/components/providers';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 const hind = Hind_Siliguri({ subsets: ['bengali', 'latin'], weight: ['400', '500', '600', '700'], variable: '--font-hind', display: 'swap' });
@@ -14,7 +15,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${hind.variable} ${deva.variable}`}>
+    <html lang="en" data-theme="light" className={`${hind.variable} ${deva.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved or system theme before the first paint (no light flash in dark mode). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>
