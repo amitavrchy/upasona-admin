@@ -51,7 +51,6 @@ function Loaded({ o }: { o: Tenant }) {
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['tenant', o.id] });
     void qc.invalidateQueries({ queryKey: ['tenants'] });
-    void qc.invalidateQueries({ queryKey: ['org-switcher'] });
   };
   const call = async (fn: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -83,13 +82,6 @@ function Loaded({ o }: { o: Tenant }) {
         }),
       t('Saved'),
     );
-  const workIn = async () => {
-    const res = await fetch('/api/tenant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: o.code }) });
-    if (!res.ok) return toast(t('Could not switch'), 'error');
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload drops every cached answer from the organisation we left
-    window.location.assign('/');
-  };
-
   return (
     <>
       <PageHeader
@@ -102,9 +94,6 @@ function Loaded({ o }: { o: Tenant }) {
         }
         actions={
           <>
-            <button type="button" className="btn" onClick={() => void workIn()}>
-              {t('Work in this organisation')}
-            </button>
             {write ? (
               o.status === 'active' ? (
                 <ConfirmButton

@@ -4,7 +4,7 @@
 export type AdminModule =
   | 'dashboard' | 'users' | 'roles' | 'audit' | 'media' | 'sources' | 'regions' | 'translations' | 'notifications'
   | 'upasona' | 'pranayam' | 'ashtanga' | 'scripture' | 'daily_content' | 'library' | 'panjika' | 'audio'
-  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
+  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'payments' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
 
 export type AdminAction = 'read' | 'write' | 'review' | 'publish' | 'delete';
 
@@ -219,7 +219,8 @@ export const NAV: NavGroup[] = [
       c('pandits'),
       { label: 'Pandit bookings', href: '/pandits/bookings', module: 'pandits' },
       { label: 'Pandit reviews', href: '/pandits/reviews', module: 'pandits' },
-      { label: 'Donations', href: '/donations', module: 'donations' },
+      { label: 'Donations', href: '/donations', module: 'payments' },
+      { label: 'Donation accounts', href: '/donations/settings', module: 'settings' },
       c('donations/campaigns'),
       c('donations/appeals'),
       c('events'),
@@ -234,7 +235,7 @@ export const NAV: NavGroup[] = [
     label: 'Membership',
     items: [
       { label: 'Members', href: '/membership', module: 'membership' },
-      { label: 'Dues payments', href: '/membership/payments', module: 'membership' },
+      { label: 'Dues payments', href: '/membership/payments', module: 'payments' },
       { label: 'Monthly dues sheet', href: '/membership/sheet', module: 'membership' },
       c('membership/tiers'),
       c('membership/roles'),

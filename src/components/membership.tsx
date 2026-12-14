@@ -68,7 +68,7 @@ export function ReviewButtons({ p }: { p: Pick<PaymentRow, 'id' | 'amount' | 'cu
   const t = useT();
   const { can } = useSession();
   const invalidate = useInvalidateMembership();
-  if (!can('membership', 'write')) return null;
+  if (!can('payments', 'review')) return null;
   const off = p.amount !== p.expectedAmount;
   return (
     <div className="actions">

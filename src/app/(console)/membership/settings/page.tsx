@@ -6,9 +6,8 @@ import { useT } from '@/components/locale';
 import { errorText, useSession, useToast } from '@/components/providers';
 import { ErrorBox, Gate, Loading, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
-import { METHOD_NAMES, PAYMENT_METHODS, type PaymentMethod } from '@/lib/membership';
-
-type Account = { method: PaymentMethod; label: string; account: string; accountType?: string; instructions?: { bn: string; en?: string; hi?: string } };
+import { PAYMENT_METHODS } from '@/lib/membership';
+import { PaymentAccountsEditor, cleanAccounts, type Account } from '@/components/payment-accounts';
 type Values = {
   'membership.applicationsOpen': boolean;
   'membership.timezone': string;
@@ -39,7 +38,6 @@ function MembershipSettings() {
 }
 
 const DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
-const blank = (): Account => ({ method: 'bkash', label: '', account: '', accountType: 'Personal', instructions: { bn: '' } });
 
 function Form({ initial }: { initial: Values }) {
   const t = useT();
@@ -54,13 +52,10 @@ function Form({ initial }: { initial: Values }) {
   const [accounts, setAccounts] = useState<Account[]>(initial['membership.paymentAccounts'] ?? []);
   const [busy, setBusy] = useState(false);
   const write = can('settings', 'write');
-  const setAccount = (i: number, patch: Partial<Account>) => setAccounts(accounts.map((a, j) => (j === i ? { ...a, ...patch } : a)));
   const save = async () => {
     setBusy(true);
     try {
-      const clean = accounts
-        .filter((a) => a.label.trim() && (a.account.trim() || a.method === 'cash'))
-        .map((a) => ({ ...a, label: a.label.trim(), account: a.account.trim(), accountType: a.accountType?.trim() || undefined, instructions: a.instructions?.bn.trim() ? { ...a.instructions, bn: a.instructions.bn.trim() } : undefined }));
+      const clean = cleanAccounts(accounts);
       const values: Values = {
         'membership.applicationsOpen': open,
         'membership.timezone': tz,
@@ -126,54 +121,7 @@ function Form({ initial }: { initial: Values }) {
       <section className="panel panel-pad" style={{ display: 'grid', gap: 12 }}>
         <h2>{t('Where members pay')}</h2>
         <p className="help">{t('Shown on the pay screen in the apps. Members pay here, then enter the transaction ID.')}</p>
-        {accounts.map((a, i) => (
-          <fieldset key={i} className="fieldset" style={{ display: 'grid', gap: 8 }}>
-            <div className="grid-form">
-              <div className="field">
-                <label htmlFor={`pa-m-${i}`}>{t('Method')}</label>
-                <select id={`pa-m-${i}`} className="select" value={a.method} disabled={!write} onChange={(e) => setAccount(i, { method: e.target.value as PaymentMethod })}>
-                  {PAYMENT_METHODS.map((m) => (
-                    <option key={m} value={m}>
-                      {METHOD_NAMES[m]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor={`pa-l-${i}`}>{t('Label')}</label>
-                <input id={`pa-l-${i}`} className="input" placeholder="bKash (Temple fund)" value={a.label} disabled={!write} onChange={(e) => setAccount(i, { label: e.target.value })} />
-              </div>
-              <div className="field">
-                <label htmlFor={`pa-a-${i}`}>{t('Number or account')}</label>
-                <input id={`pa-a-${i}`} className="input" placeholder="01XXXXXXXXX" value={a.account} disabled={!write} onChange={(e) => setAccount(i, { account: e.target.value })} />
-              </div>
-              <div className="field">
-                <label htmlFor={`pa-t-${i}`}>{t('Account type')}</label>
-                <input id={`pa-t-${i}`} className="input" placeholder={t('Personal, Merchant, Agent…')} value={a.accountType ?? ''} disabled={!write} onChange={(e) => setAccount(i, { accountType: e.target.value })} />
-              </div>
-              <div className="field span-all">
-                <label htmlFor={`pa-i-${i}`}>{t('Instructions (Bangla)')}</label>
-                <input id={`pa-i-${i}`} className="input" placeholder="Send Money করুন, রেফারেন্সে সদস্য নম্বর লিখুন" value={a.instructions?.bn ?? ''} disabled={!write} onChange={(e) => setAccount(i, { instructions: { ...a.instructions, bn: e.target.value } })} />
-              </div>
-              <div className="field span-all">
-                <label htmlFor={`pa-ie-${i}`}>{t('Instructions (English)')}</label>
-                <input id={`pa-ie-${i}`} className="input" value={a.instructions?.en ?? ''} disabled={!write} onChange={(e) => setAccount(i, { instructions: { bn: a.instructions?.bn ?? '', ...a.instructions, en: e.target.value } })} />
-              </div>
-            </div>
-            {write ? (
-              <div className="actions">
-                <button type="button" className="btn btn-sm btn-danger" onClick={() => setAccounts(accounts.filter((_, j) => j !== i))}>
-                  {t('Remove')}
-                </button>
-              </div>
-            ) : null}
-          </fieldset>
-        ))}
-        {write && accounts.length < 10 ? (
-          <button type="button" className="btn" style={{ justifySelf: 'start' }} onClick={() => setAccounts([...accounts, blank()])}>
-            {t('Add a payment account')}
-          </button>
-        ) : null}
+        <PaymentAccountsEditor accounts={accounts} onChange={setAccounts} write={write} methods={PAYMENT_METHODS} />
       </section>
 
       {write ? (

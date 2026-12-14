@@ -29,7 +29,8 @@ async function handle(request: NextRequest, ctx: RouteContext<'/api/proxy/[...pa
   const path = (await ctx.params).path.map(encodeURIComponent).join('/');
   if (!ALLOWED.some((re) => re.test(path))) return NextResponse.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
   const jar = await cookies();
-  const { tenant } = await tenantCookies();
+  // The organisation the account signed in to: its tokens work only there, and nobody else's do.
+  const { home: tenant } = await tenantCookies();
   let res = await forward(request, path, jar.get(COOKIE.access)?.value, tenant);
   if (res.status === 401) {
     const token = await refreshSession();

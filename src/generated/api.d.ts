@@ -9892,48 +9892,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/donations/gateways": {
+    "/donations/payment-options": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["DonationsPublicController_gateways"];
+        get: operations["DonationsPublicController_paymentOptions"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/donations/webhooks/{gateway}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DonationsPublicController_webhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/donations/return/{gateway}/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DonationsPublicController_returnGet"];
-        put?: never;
-        post: operations["DonationsPublicController_returnPost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9966,22 +9934,6 @@ export interface paths {
         get: operations["DonationsController_status"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/donations/{id}/razorpay/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DonationsController_verify"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10052,6 +10004,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/donations/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DonationsAdminController_verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/donations/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DonationsAdminController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/donations/{id}/refund": {
         parameters: {
             query?: never;
@@ -10062,22 +10046,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["DonationsAdminController_refund"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/donations/{id}/reconcile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["DonationsAdminController_reconcile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12442,7 +12410,7 @@ export interface operations {
             header?: never;
             path: {
                 role: "editor" | "moderator" | "content_reviewer";
-                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "membership" | "messaging" | "tenants" | "events" | "forum" | "videos" | "settings";
+                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "membership" | "payments" | "messaging" | "tenants" | "events" | "forum" | "videos" | "settings";
             };
             cookie?: never;
         };
@@ -32186,11 +32154,9 @@ export interface operations {
             };
         };
     };
-    DonationsPublicController_gateways: {
+    DonationsPublicController_paymentOptions: {
         parameters: {
-            query?: {
-                currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "SGD" | "AED" | "MYR" | "NZD" | "JPY";
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -32198,65 +32164,6 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DonationsPublicController_webhook: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gateway: "bkash" | "sslcommerz" | "stripe" | "razorpay";
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DonationsPublicController_returnGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gateway: "bkash" | "sslcommerz" | "stripe" | "razorpay";
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DonationsPublicController_returnPost: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gateway: "bkash" | "sslcommerz" | "stripe" | "razorpay";
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -32281,7 +32188,11 @@ export interface operations {
                     /** @enum {string} */
                     currency: "BDT" | "INR" | "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "SGD" | "AED" | "MYR" | "NZD" | "JPY";
                     /** @enum {string} */
-                    gateway: "bkash" | "sslcommerz" | "stripe" | "razorpay";
+                    method: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "other";
+                    transactionId: string;
+                    payerAccount?: string;
+                    /** Format: date */
+                    paidOn?: string;
                     donorName?: string;
                     /** Format: email */
                     donorEmail?: string;
@@ -32313,35 +32224,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DonationsController_verify: {
-        parameters: {
-            query?: {
-                token?: string;
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    razorpay_order_id: string;
-                    razorpay_payment_id: string;
-                    razorpay_signature: string;
-                };
-            };
-        };
         responses: {
             200: {
                 headers: {
@@ -32394,7 +32276,7 @@ export interface operations {
             query?: {
                 campaignId?: string;
                 status?: "pending" | "succeeded" | "failed" | "cancelled" | "refunded";
-                gateway?: "bkash" | "sslcommerz" | "stripe" | "razorpay";
+                method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "other";
                 from?: string;
                 to?: string;
                 q?: string;
@@ -32421,7 +32303,7 @@ export interface operations {
                 from: string;
                 to: string;
                 campaignId?: string;
-                groupBy?: "day" | "campaign" | "gateway" | "currency";
+                groupBy?: "day" | "campaign" | "method" | "currency";
                 format?: "json" | "csv";
             };
             header?: never;
@@ -32429,6 +32311,57 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationsAdminController_verify: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount?: number;
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationsAdminController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -32450,30 +32383,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @default false */
-                    manual?: boolean;
+                    note?: string;
                 };
             };
         };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DonationsAdminController_reconcile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
         responses: {
             200: {
                 headers: {

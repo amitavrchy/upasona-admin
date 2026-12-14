@@ -15,7 +15,7 @@ const LIMIT = 50;
 
 export default function DuesPaymentsPage() {
   return (
-    <Gate module="membership">
+    <Gate module="payments">
       <DuesPayments />
     </Gate>
   );
