@@ -192,11 +192,11 @@
   .filters .input, .filters .select { width: auto; min-width: 160px; }
 
   .badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; background: var(--color-line-soft); color: var(--color-ink-soft); white-space: nowrap; }
-  .badge-review, .badge-pending, .badge-requested, .badge-waitlist { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
+  .badge-review, .badge-pending, .badge-requested, .badge-waitlist, .badge-submitted, .badge-due, .badge-draft { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
   .badge-approved, .badge-accepted, .badge-scheduled, .badge-sending { background: var(--color-dusk-soft); color: var(--color-info-ink); }
-  .badge-published, .badge-ok, .badge-paid, .badge-visible, .badge-completed, .badge-answered, .badge-sent, .badge-going { background: var(--color-tulsi-soft); color: var(--color-tulsi); }
-  .badge-archived, .badge-expired, .badge-cancelled { background: var(--color-quiet); color: var(--color-quiet-ink); }
-  .badge-bad, .badge-failed, .badge-rejected, .badge-declined, .badge-removed, .badge-hidden, .badge-blocked, .badge-refunded, .badge-error { background: var(--color-sindoor-soft); color: var(--color-sindoor); }
+  .badge-published, .badge-ok, .badge-paid, .badge-visible, .badge-completed, .badge-answered, .badge-sent, .badge-going, .badge-active, .badge-verified { background: var(--color-tulsi-soft); color: var(--color-tulsi); }
+  .badge-archived, .badge-expired, .badge-cancelled, .badge-waived, .badge-none { background: var(--color-quiet); color: var(--color-quiet-ink); }
+  .badge-bad, .badge-failed, .badge-rejected, .badge-suspended, .badge-declined, .badge-removed, .badge-hidden, .badge-blocked, .badge-refunded, .badge-error { background: var(--color-sindoor-soft); color: var(--color-sindoor); }
 
   /* The workflow rail: the console's one signature element */
   .rail { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 10px; overflow: hidden; }
