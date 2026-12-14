@@ -6,10 +6,13 @@ import { api, ApiError } from '@/lib/api';
 import type { AdminAction, AdminModule } from '@/lib/resources';
 
 export type ContentType = { entityType: string; module: AdminModule; path: string | null; workflow: boolean; localizedFields: string[]; labelField?: string };
-type Me = { role: string; permissions: Partial<Record<AdminModule, AdminAction[]>> };
+/** The organisation (tenant) the console is working in; null is the main app. */
+export type WorkingIn = { code: string; name: string; appName: string; primaryColor: string | null; status: string } | null;
+type Me = { role: string; permissions: Partial<Record<AdminModule, AdminAction[]>>; tenant?: WorkingIn };
 
 type Session = {
   role: string | null;
+  tenant: WorkingIn;
   can: (module: AdminModule, action?: AdminAction) => boolean;
   types: ContentType[];
   typeOf: (path: string) => ContentType | undefined;
@@ -23,6 +26,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Session>(
     () => ({
       role: me.data?.role ?? null,
+      tenant: me.data?.tenant ?? null,
       can: (module, action = 'read') => !!me.data?.permissions[module]?.includes(action),
       types: types.data ?? [],
       typeOf: (path) => types.data?.find((t) => t.path === path),

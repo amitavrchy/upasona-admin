@@ -4,7 +4,7 @@
 export type AdminModule =
   | 'dashboard' | 'users' | 'roles' | 'audit' | 'media' | 'sources' | 'regions' | 'translations' | 'notifications'
   | 'upasona' | 'pranayam' | 'ashtanga' | 'scripture' | 'daily_content' | 'library' | 'panjika' | 'audio'
-  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'events' | 'forum' | 'videos' | 'settings';
+  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
 
 export type AdminAction = 'read' | 'write' | 'review' | 'publish' | 'delete';
 
@@ -109,6 +109,9 @@ export const RESOURCES: Resource[] = [
     hint: 'Kinds of membership (general, life, patron, student...). Monthly fee is in paisa: 20000 = ৳200. Turn off "open for application" for types the committee gives.',
   }),
   r('membership/roles', 'Member roles', 'member role', 'membership', ['name', 'code', 'active', 'sortOrder'], { hint: 'Positions members hold (president, secretary, treasurer, volunteer...). Assign them on a member’s page.' }),
+  r('messaging/templates', 'Message templates', 'message template', 'messaging', ['name', 'channel', 'body', 'active', 'sortOrder'], {
+    hint: 'Saved texts for SMS and WhatsApp. Placeholders: {name}, {memberNo}, {owed}, {months}, {org}.',
+  }),
   r('events', 'Events', 'event', 'events', ['title', 'kind', 'startsAt', 'capacity', 'cancelledAt', 'status']),
   r('forum/categories', 'Forum categories', 'category', 'forum', ['name', 'slug', 'locked', 'sortOrder']),
   r('forum/moderation-terms', 'Moderation terms', 'term', 'forum', ['pattern', 'kind', 'category', 'action', 'enabled']),
@@ -236,6 +239,21 @@ export const NAV: NavGroup[] = [
       c('membership/tiers'),
       c('membership/roles'),
       { label: 'Membership settings', href: '/membership/settings', module: 'settings' },
+    ],
+  },
+  {
+    label: 'Messaging',
+    items: [
+      { label: 'Message people', href: '/messaging', module: 'messaging' },
+      c('messaging/templates'),
+      { label: 'Message log', href: '/messaging/log', module: 'messaging' },
+    ],
+  },
+  {
+    label: 'Organisations',
+    items: [
+      { label: 'Organisations', href: '/tenants', module: 'tenants' },
+      { label: 'New organisation', href: '/tenants/new', module: 'tenants' },
     ],
   },
   {

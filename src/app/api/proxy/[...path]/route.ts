@@ -1,14 +1,14 @@
 import { cookies } from 'next/headers';
 import { NextResponse, type NextRequest } from 'next/server';
-import { API_URL, COOKIE, clearSession, refreshSession } from '@/lib/session';
+import { API_URL, COOKIE, clearSession, refreshSession, tenantCookies } from '@/lib/session';
 
 /**
  * Backend-for-frontend: forwards /api/proxy/<path> to the API with the access token from the
  * httpOnly cookie, refreshing it once on 401. Only /admin/** and a few account routes pass.
  */
-const ALLOWED = [/^admin\//, /^me$/, /^regions$/, /^sources$/, /^settings$/, /^panjika\//, /^chat\//];
+const ALLOWED = [/^admin\//, /^me$/, /^regions$/, /^sources$/, /^settings$/, /^panjika\//, /^chat\//, /^tenant$/, /^membership\/options$/];
 
-async function forward(request: NextRequest, path: string, token: string | undefined) {
+async function forward(request: NextRequest, path: string, token: string | undefined, tenant: string | null) {
   const url = new URL(`${API_URL}/${path}`);
   request.nextUrl.searchParams.forEach((v, k) => url.searchParams.append(k, v));
   const headers = new Headers();
@@ -17,6 +17,8 @@ async function forward(request: NextRequest, path: string, token: string | undef
     if (v) headers.set(h, v);
   }
   if (token) headers.set('authorization', `Bearer ${token}`);
+  // The organisation being worked in (none: the main app).
+  if (tenant) headers.set('x-tenant', tenant);
   const fwd = request.headers.get('x-forwarded-for');
   if (fwd) headers.set('x-forwarded-for', fwd);
   const hasBody = !['GET', 'HEAD'].includes(request.method);
@@ -27,14 +29,15 @@ async function handle(request: NextRequest, ctx: RouteContext<'/api/proxy/[...pa
   const path = (await ctx.params).path.map(encodeURIComponent).join('/');
   if (!ALLOWED.some((re) => re.test(path))) return NextResponse.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
   const jar = await cookies();
-  let res = await forward(request, path, jar.get(COOKIE.access)?.value);
+  const { tenant } = await tenantCookies();
+  let res = await forward(request, path, jar.get(COOKIE.access)?.value, tenant);
   if (res.status === 401) {
     const token = await refreshSession();
     if (!token) {
       await clearSession();
       return NextResponse.json({ statusCode: 401, message: 'Your session has ended. Sign in again.' }, { status: 401 });
     }
-    res = await forward(request, path, token);
+    res = await forward(request, path, token, tenant);
   }
   const out = new Headers();
   for (const h of ['content-type', 'content-disposition', 'retry-after', 'cache-control']) {
