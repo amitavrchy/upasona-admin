@@ -38,7 +38,7 @@ export default function DeliveryLogPage() {
 
 function DeliveryLog() {
   const params = useSearchParams();
-  const [f, setF] = useState({ campaignId: params.get('campaignId') ?? '', status: '', category: '', userId: params.get('userId') ?? '' });
+  const [f, setF] = useState({ campaignId: params.get('campaignId') ?? '', status: '', category: params.get('category') ?? '', userId: params.get('userId') ?? '' });
   const query = {
     campaignId: isUuid(f.campaignId) ? f.campaignId : undefined,
     userId: isUuid(f.userId) ? f.userId : undefined,

@@ -18,6 +18,12 @@ const ABOUT: Record<string, { label: string; help: string; unit?: string }> = {
   'pranayam.disclaimer': { label: 'Pranayam safety notice', help: 'Shown before every guided session; doctor advice for health conditions.' },
   'forum.autoHideThreshold': { label: 'Forum auto-hide score', help: 'From 0 to 1: posts the filter scores above this are held for review.' },
   'notifications.defaultQuietHours': { label: 'Default quiet hours', help: 'For people who have not set their own; no notifications in this window.' },
+  'membership.applicationsOpen': { label: 'Membership applications open', help: 'Easier to edit under Membership settings.' },
+  'membership.timezone': { label: 'Membership time zone', help: 'Dues months and reminder days are counted here.' },
+  'membership.dueDay': { label: 'Dues due by day', help: 'Day of the month dues should be paid by.' },
+  'membership.reminderDays': { label: 'Dues reminder days', help: 'Days of the month (1–28) a push reminder goes to members who owe, e.g. [1, 10, 20].' },
+  'membership.maxAdvanceMonths': { label: 'Months of dues payable ahead', help: 'How far ahead members may pay.', unit: 'months' },
+  'membership.paymentAccounts': { label: 'Where members pay dues', help: 'Easier to edit under Membership settings.' },
   'app.minSupportedVersion': { label: 'Oldest app version allowed', help: 'Older versions are asked to update.' },
 };
 
