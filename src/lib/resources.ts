@@ -58,6 +58,9 @@ const r = (path: string, title: string, singular: string, module: AdminModule, c
 export const RESOURCES: Resource[] = [
   r('upasona/sessions', 'Upasona sessions', 'session', 'upasona', ['title', 'slot', 'durationSeconds', 'status', 'updatedAt']),
   r('upasona/schedules', 'Schedule entries', 'schedule entry', 'upasona', ['date', 'slot', 'time', 'regionId', 'sessionId', 'updatedAt'], { hint: 'Use the schedule manager for month views, CSV import and copy-forward.' }),
+  r('upasona/alarm-tones', 'Alarm tones', 'alarm tone', 'upasona', ['name', 'durationSeconds', 'sortOrder', 'status', 'updatedAt'], {
+    hint: 'People pick one of the published tones for their upasona alarm. Keep each under 30 seconds (the phone repeats it). WAV plays on both Android and iPhone; MP3 and M4A ring only on Android (iPhones fall back to their own sound).',
+  }),
   r('upasona/benefit-cards', 'Benefit cards', 'benefit card', 'upasona', ['title', 'reference', 'weight', 'status', 'updatedAt']),
   r('upasona/nudge-templates', 'Nudge templates', 'nudge template', 'upasona', ['kind', 'slot', 'title', 'status', 'updatedAt']),
   r('pranayam/types', 'Pranayam types', 'pranayam type', 'pranayam', ['name', 'technique', 'warningLevel', 'sortOrder', 'status', 'updatedAt']),
@@ -151,6 +154,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Schedule manager', href: '/upasona/schedule', module: 'upasona' },
       c('upasona/sessions'),
+      c('upasona/alarm-tones'),
       c('upasona/benefit-cards'),
       c('upasona/nudge-templates'),
       c('pranayam/types'),
