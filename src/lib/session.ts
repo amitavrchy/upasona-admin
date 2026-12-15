@@ -4,7 +4,35 @@ import { cookies } from 'next/headers';
 /** Backend base URL, server-side only (the browser talks to /api/proxy). */
 export const API_URL = (process.env.UPASONA_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
-export const COOKIE = { access: 'ua_at', refresh: 'ua_rt', role: 'ua_role' } as const;
+export const COOKIE = { access: 'ua_at', refresh: 'ua_rt', role: 'ua_role', tenant: 'ua_tenant', home: 'ua_home' } as const;
+
+/**
+ * Organisations (tenants). `home` is the organisation the account signed in to (its tokens only
+ * work there); main-app staff have none and may switch `tenant`, the organisation they're working
+ * in, which the proxy sends as X-Tenant. Codes: lowercase letters, digits and dashes.
+ */
+export const TENANT_CODE = /^[a-z][a-z0-9-]{2,29}$/;
+
+export async function tenantCookies() {
+  const jar = await cookies();
+  const home = jar.get(COOKIE.home)?.value ?? null;
+  const tenant = jar.get(COOKIE.tenant)?.value ?? null;
+  return { home: home && TENANT_CODE.test(home) ? home : null, tenant: tenant && TENANT_CODE.test(tenant) ? tenant : null };
+}
+
+export async function setTenantCookies(home: string | null, tenant: string | null) {
+  const jar = await cookies();
+  for (const [name, value] of [
+    [COOKIE.home, home],
+    [COOKIE.tenant, tenant],
+  ] as const) {
+    if (value) jar.set(name, value, { ...base, maxAge: 60 * 60 * 24 * 30 });
+    else jar.delete(name);
+  }
+}
+
+/** The X-Tenant header for calls made with the account's own tokens (refresh, logout). */
+export const homeHeader = (home: string | null): Record<string, string> => (home ? { 'X-Tenant': home } : {});
 export const STAFF_ROLES = ['super_admin', 'editor', 'moderator', 'content_reviewer'] as const;
 
 const secure = process.env.NODE_ENV === 'production';
@@ -30,9 +58,10 @@ export async function refreshSession(): Promise<string | null> {
   const jar = await cookies();
   const refreshToken = jar.get(COOKIE.refresh)?.value;
   if (!refreshToken) return null;
+  const { home } = await tenantCookies();
   const res = await fetch(`${API_URL}/auth/refresh`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...homeHeader(home) },
     body: JSON.stringify({ refreshToken }),
     cache: 'no-store',
   });

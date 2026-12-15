@@ -8,17 +8,18 @@ import { humanize } from '@/lib/format';
 import { useSession } from './providers';
 import { LanguageSelect, useT } from './locale';
 import { ThemeToggle } from './theme-toggle';
+import { OrgSwitcher } from './org-switcher';
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { can, role, ready } = useSession();
+  const { can, role, ready, tenant } = useSession();
   const t = useT();
   const active = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
   return (
     <div className="shell">
       <aside className="sidebar" aria-label={t('Console navigation')}>
         <Link href="/" className="brand">
-          Upasona <small>console</small>
+          {tenant ? tenant.appName : 'Upasona'} <small>{tenant ? tenant.name : 'console'}</small>
         </Link>
         <nav>
           {NAV.map((group) => {
@@ -39,6 +40,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="main">
         <div className="topbar">
+          <OrgSwitcher />
           {role ? <span>{t('Signed in as {role}', { role: humanize(role).toLowerCase() })}</span> : null}
           <LanguageSelect />
           <ThemeToggle />

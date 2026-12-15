@@ -10,6 +10,7 @@ import { pct } from './charts';
 import type { Resource } from '@/lib/resources';
 import { errorText, useSession, useToast } from './providers';
 import { RefMulti } from './ref-select';
+import { useT } from './locale';
 import { ConfirmButton } from './ui';
 
 type Row = Record<string, unknown> & { id: string };
@@ -21,6 +22,8 @@ export function ResourceExtras({ res, row, onChanged }: { res: Resource; row: Ro
       return <SiteExtras row={row} onChanged={onChanged} />;
     case 'notifications/campaigns':
       return <CampaignExtras row={row} onChanged={onChanged} />;
+    case 'donations/appeals':
+      return <AppealExtras row={row} onChanged={onChanged} />;
     case 'events':
       return <EventExtras row={row} onChanged={onChanged} />;
     case 'library/books':
@@ -118,6 +121,72 @@ function SiteExtras({ row, onChanged }: { row: Row; onChanged: () => void }) {
         </Link>
       </Box>
     </>
+  );
+}
+
+/** Donation appeals: who it reaches, and send it now or later as a push notification. */
+function AppealExtras({ row, onChanged }: { row: Row; onChanged: () => void }) {
+  const toast = useToast();
+  const t = useT();
+  const { can } = useSession();
+  const [when, setWhen] = useState('');
+  const audience = { audience: row.audience ?? 'members', tierIds: (row.tierIds as string[] | undefined) ?? [] };
+  const estimate = useQuery({ queryKey: ['appeal-estimate', row.id, audience], queryFn: () => api<{ users: number }>('/admin/donations/appeals/estimate', { body: audience }) });
+  const status = String(row.status);
+  const canSend = can('donations', 'publish');
+  const open = ['draft', 'scheduled'].includes(status);
+  return (
+    <Box title={t('Send the appeal')}>
+      <p className="small">
+        {t('Reaches {n} people', { n: estimate.data?.users ?? '…' })} · {t('Status')}: <strong>{t(humanize(status))}</strong>
+        {row.scheduledAt && status === 'scheduled' ? `, ${dateTime(row.scheduledAt as string)}` : ''}
+        {status === 'sent' ? ` · ${t('{n} delivered', { n: Number(row.recipients ?? 0) })} · ${dateTime(row.sentAt as string)}` : ''}
+      </p>
+      <p className="small muted">{t('Counted before quiet hours and each person’s notification settings. Save your changes before sending.')}</p>
+      {status === 'sent' ? (
+        <Link className="btn btn-sm" style={{ justifySelf: 'start' }} href="/notifications/log?category=donation_appeal">
+          {t('Delivery log')}
+        </Link>
+      ) : null}
+      {open && !canSend ? <p className="small muted">{t('Sending needs the publish permission for donations.')}</p> : null}
+      {open && canSend ? (
+        <>
+          <label className="small" htmlFor="appeal-when">
+            {t('Send at (leave empty to send now)')}
+          </label>
+          <input id="appeal-when" type="datetime-local" className="input" value={when} onChange={(e) => setWhen(e.target.value)} />
+          <div className="actions">
+            <ConfirmButton
+              label={when ? t('Schedule') : t('Send now')}
+              confirm={when ? t('The appeal goes out at the chosen time.') : t('The push notification goes out right away and cannot be recalled.')}
+              onConfirm={async () => {
+                try {
+                  await api(`/admin/donations/appeals/${row.id}/send`, { body: { scheduledAt: when ? new Date(when).toISOString() : null } });
+                  toast(when ? t('Scheduled') : t('Sending started'));
+                  onChanged();
+                } catch (e) {
+                  toast(errorText(e), 'error');
+                }
+              }}
+            />
+            <ConfirmButton
+              danger
+              label={t('Cancel appeal')}
+              confirm={t('It will not be sent.')}
+              onConfirm={async () => {
+                try {
+                  await api(`/admin/donations/appeals/${row.id}/cancel`, { method: 'POST' });
+                  toast(t('Cancelled'));
+                  onChanged();
+                } catch (e) {
+                  toast(errorText(e), 'error');
+                }
+              }}
+            />
+          </div>
+        </>
+      ) : null}
+    </Box>
   );
 }
 

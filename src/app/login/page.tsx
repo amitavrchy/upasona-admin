@@ -10,6 +10,8 @@ function LoginForm() {
   const [channel, setChannel] = useState<'email' | 'sms'>('email');
   const [destination, setDestination] = useState('');
   const [code, setCode] = useState('');
+  const [org, setOrg] = useState(params.get('org') ?? '');
+  const [orgOpen, setOrgOpen] = useState(!!params.get('org'));
   const [step, setStep] = useState<'ask' | 'code'>('ask');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,10 +34,10 @@ function LoginForm() {
         setError(null);
         try {
           if (step === 'ask') {
-            await post('/api/auth/otp/request', { channel, destination });
+            await post('/api/auth/otp/request', { channel, destination, tenant: org.trim() || undefined });
             setStep('code');
           } else {
-            await post('/api/auth/otp/verify', { channel, destination, code });
+            await post('/api/auth/otp/verify', { channel, destination, code, tenant: org.trim() || undefined });
             const next = params.get('next');
             window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
           }
@@ -60,6 +62,17 @@ function LoginForm() {
               <input type="radio" name="channel" checked={channel === 'sms'} onChange={() => setChannel('sms')} /> {t('Phone')}
             </label>
           </div>
+          {orgOpen ? (
+            <div className="field">
+              <label htmlFor="org">{t('Organisation code')}</label>
+              <input id="org" className="input" autoCapitalize="none" spellCheck={false} value={org} onChange={(e) => setOrg(e.target.value.toLowerCase())} placeholder="shanti-sangha" />
+              <p className="help">{t('For staff of an organisation using its own app. Leave empty for the main Upasona console.')}</p>
+            </div>
+          ) : (
+            <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setOrgOpen(true)}>
+              {t('Signing in to an organisation?')}
+            </button>
+          )}
           <div className="field">
             <label htmlFor="dest">{channel === 'email' ? t('Work email') : t('Phone number with country code')}</label>
             <input id="dest" className="input" type={channel === 'email' ? 'email' : 'tel'} autoComplete={channel === 'email' ? 'email' : 'tel'} required value={destination} onChange={(e) => setDestination(e.target.value)} placeholder={channel === 'email' ? 'you@example.org' : '+8801…'} />

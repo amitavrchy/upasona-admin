@@ -135,6 +135,13 @@
   .main { min-width: 0; padding: 24px 32px 64px; }
   .theme-toggle .select { height: 28px; width: auto; padding: 0 8px; font-size: 0.85rem; }
   .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--color-muted); font-size: 0.88rem; }
+  .org-switch .select, .org-pill { height: 28px; width: auto; padding: 0 10px; font-size: 0.85rem; border: 1px solid var(--color-line); border-left-width: 4px; border-radius: 7px; }
+  .org-pill { display: inline-flex; align-items: center; color: var(--color-ink); font-weight: 500; background: var(--color-surface); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .msg-row { display: grid; grid-template-columns: 28px minmax(160px, 1fr) minmax(220px, 2fr) auto; gap: 10px; align-items: start; padding: 10px 12px; border-top: 1px solid var(--color-line-soft); }
+  .msg-row pre { white-space: pre-wrap; font: inherit; font-size: 0.86rem; color: var(--color-ink-soft); margin: 0; }
+  .msg-row.done { opacity: 0.6; }
+  .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; border: 1px solid var(--color-line); }
   .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
   .page-head p { color: var(--color-muted); margin-top: 4px; max-width: 70ch; }
   .crumb { font-size: 0.85rem; color: var(--color-muted); margin-bottom: 4px; }
@@ -172,6 +179,8 @@
   .section > h2 { margin-bottom: 10px; }
   .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 18px; }
   .span-all { grid-column: 1 / -1; }
+  .select-sm { height: 28px; width: auto; padding: 0 8px; font-size: 0.85rem; }
+  .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 18px; }
   .muted { color: var(--color-muted); }
   .small { font-size: 0.85rem; }
   .num { font-variant-numeric: tabular-nums; }
@@ -192,11 +201,12 @@
   .filters .input, .filters .select { width: auto; min-width: 160px; }
 
   .badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; background: var(--color-line-soft); color: var(--color-ink-soft); white-space: nowrap; }
-  .badge-review, .badge-pending, .badge-requested, .badge-waitlist { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
+  .badge-review, .badge-pending, .badge-requested, .badge-waitlist, .badge-submitted, .badge-due, .badge-draft { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
   .badge-approved, .badge-accepted, .badge-scheduled, .badge-sending { background: var(--color-dusk-soft); color: var(--color-info-ink); }
-  .badge-published, .badge-ok, .badge-paid, .badge-visible, .badge-completed, .badge-answered, .badge-sent, .badge-going { background: var(--color-tulsi-soft); color: var(--color-tulsi); }
-  .badge-archived, .badge-expired, .badge-cancelled { background: var(--color-quiet); color: var(--color-quiet-ink); }
-  .badge-bad, .badge-failed, .badge-rejected, .badge-declined, .badge-removed, .badge-hidden, .badge-blocked, .badge-refunded, .badge-error { background: var(--color-sindoor-soft); color: var(--color-sindoor); }
+  .badge-published, .badge-ok, .badge-paid, .badge-visible, .badge-completed, .badge-answered, .badge-sent, .badge-going, .badge-active, .badge-verified { background: var(--color-tulsi-soft); color: var(--color-tulsi); }
+  .badge-suspended-org, .badge-provisioning { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
+  .badge-archived, .badge-expired, .badge-cancelled, .badge-waived, .badge-none { background: var(--color-quiet); color: var(--color-quiet-ink); }
+  .badge-bad, .badge-failed, .badge-rejected, .badge-suspended, .badge-declined, .badge-removed, .badge-hidden, .badge-blocked, .badge-refunded, .badge-error { background: var(--color-sindoor-soft); color: var(--color-sindoor); }
 
   /* The workflow rail: the console's one signature element */
   .rail { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 10px; overflow: hidden; }

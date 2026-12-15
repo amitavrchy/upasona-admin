@@ -4,7 +4,7 @@
 export type AdminModule =
   | 'dashboard' | 'users' | 'roles' | 'audit' | 'media' | 'sources' | 'regions' | 'translations' | 'notifications'
   | 'upasona' | 'pranayam' | 'ashtanga' | 'scripture' | 'daily_content' | 'library' | 'panjika' | 'audio'
-  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'events' | 'forum' | 'videos' | 'settings';
+  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'payments' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
 
 export type AdminAction = 'read' | 'write' | 'review' | 'publish' | 'delete';
 
@@ -41,6 +41,9 @@ export const SHARED_REFS: Record<string, string> = {
   templeId: 'temples',
   festivalId: 'panjika/festivals',
   campaignId: 'donations/campaigns',
+  tierIds: 'membership/tiers',
+  tierId: 'membership/tiers',
+  roleId: 'membership/roles',
 };
 
 const r = (path: string, title: string, singular: string, module: AdminModule, columns: string[], extra: Partial<Resource> = {}): Resource => ({
@@ -55,6 +58,9 @@ const r = (path: string, title: string, singular: string, module: AdminModule, c
 export const RESOURCES: Resource[] = [
   r('upasona/sessions', 'Upasona sessions', 'session', 'upasona', ['title', 'slot', 'durationSeconds', 'status', 'updatedAt']),
   r('upasona/schedules', 'Schedule entries', 'schedule entry', 'upasona', ['date', 'slot', 'time', 'regionId', 'sessionId', 'updatedAt'], { hint: 'Use the schedule manager for month views, CSV import and copy-forward.' }),
+  r('upasona/alarm-tones', 'Alarm tones', 'alarm tone', 'upasona', ['name', 'durationSeconds', 'sortOrder', 'status', 'updatedAt'], {
+    hint: 'People pick one of the published tones for their upasona alarm. Keep each under 30 seconds (the phone repeats it). WAV plays on both Android and iPhone; MP3 and M4A ring only on Android (iPhones fall back to their own sound).',
+  }),
   r('upasona/benefit-cards', 'Benefit cards', 'benefit card', 'upasona', ['title', 'reference', 'weight', 'status', 'updatedAt']),
   r('upasona/nudge-templates', 'Nudge templates', 'nudge template', 'upasona', ['kind', 'slot', 'title', 'status', 'updatedAt']),
   r('pranayam/types', 'Pranayam types', 'pranayam type', 'pranayam', ['name', 'technique', 'warningLevel', 'sortOrder', 'status', 'updatedAt']),
@@ -99,6 +105,16 @@ export const RESOURCES: Resource[] = [
   r('temples', 'Temples', 'temple', 'temples', ['name', 'city', 'country', 'verified', 'status']),
   r('pandits', 'Pandits', 'pandit', 'pandits', ['name', 'city', 'country', 'verified', 'acceptingBookings', 'status']),
   r('donations/campaigns', 'Donation campaigns', 'campaign', 'donations', ['title', 'beneficiary', 'currency', 'goalAmount', 'status']),
+  r('donations/appeals', 'Donation appeals', 'appeal', 'donations', ['title', 'audience', 'status', 'scheduledAt', 'sentAt', 'recipients'], {
+    hint: 'Ask for donations with the context (why, for what, by when). Saved appeals are sent as a push notification to everyone, all members, or chosen membership types.',
+  }),
+  r('membership/tiers', 'Membership types', 'membership type', 'membership', ['name', 'code', 'monthlyFee', 'openForApplication', 'active', 'sortOrder'], {
+    hint: 'Kinds of membership (general, life, patron, student...). Monthly fee is in paisa: 20000 = ৳200. Turn off "open for application" for types the committee gives.',
+  }),
+  r('membership/roles', 'Member roles', 'member role', 'membership', ['name', 'code', 'active', 'sortOrder'], { hint: 'Positions members hold (president, secretary, treasurer, volunteer...). Assign them on a member’s page.' }),
+  r('messaging/templates', 'Message templates', 'message template', 'messaging', ['name', 'channel', 'body', 'active', 'sortOrder'], {
+    hint: 'Saved texts for SMS and WhatsApp. Placeholders: {name}, {memberNo}, {owed}, {months}, {org}.',
+  }),
   r('events', 'Events', 'event', 'events', ['title', 'kind', 'startsAt', 'capacity', 'cancelledAt', 'status']),
   r('forum/categories', 'Forum categories', 'category', 'forum', ['name', 'slug', 'locked', 'sortOrder']),
   r('forum/moderation-terms', 'Moderation terms', 'term', 'forum', ['pattern', 'kind', 'category', 'action', 'enabled']),
@@ -138,6 +154,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Schedule manager', href: '/upasona/schedule', module: 'upasona' },
       c('upasona/sessions'),
+      c('upasona/alarm-tones'),
       c('upasona/benefit-cards'),
       c('upasona/nudge-templates'),
       c('pranayam/types'),
@@ -206,14 +223,42 @@ export const NAV: NavGroup[] = [
       c('pandits'),
       { label: 'Pandit bookings', href: '/pandits/bookings', module: 'pandits' },
       { label: 'Pandit reviews', href: '/pandits/reviews', module: 'pandits' },
-      { label: 'Donations', href: '/donations', module: 'donations' },
+      { label: 'Donations', href: '/donations', module: 'payments' },
+      { label: 'Donation accounts', href: '/donations/settings', module: 'settings' },
       c('donations/campaigns'),
+      c('donations/appeals'),
       c('events'),
       { label: 'Forum queue', href: '/forum/queue', module: 'forum' },
       { label: 'Forum reports', href: '/forum/reports', module: 'forum' },
       { label: 'Forum bans', href: '/forum/bans', module: 'forum' },
       c('forum/categories'),
       c('forum/moderation-terms'),
+    ],
+  },
+  {
+    label: 'Membership',
+    items: [
+      { label: 'Members', href: '/membership', module: 'membership' },
+      { label: 'Dues payments', href: '/membership/payments', module: 'payments' },
+      { label: 'Monthly dues sheet', href: '/membership/sheet', module: 'membership' },
+      c('membership/tiers'),
+      c('membership/roles'),
+      { label: 'Membership settings', href: '/membership/settings', module: 'settings' },
+    ],
+  },
+  {
+    label: 'Messaging',
+    items: [
+      { label: 'Message people', href: '/messaging', module: 'messaging' },
+      c('messaging/templates'),
+      { label: 'Message log', href: '/messaging/log', module: 'messaging' },
+    ],
+  },
+  {
+    label: 'Organisations',
+    items: [
+      { label: 'Organisations', href: '/tenants', module: 'tenants' },
+      { label: 'New organisation', href: '/tenants/new', module: 'tenants' },
     ],
   },
   {
