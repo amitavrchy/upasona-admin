@@ -12,6 +12,7 @@ const ABOUT: Record<string, { label: string; help: string; unit?: string }> = {
   'upasona.preReminderMinutes': { label: 'Pre-reminder before each session', help: 'The heads-up notification before the alarm.', unit: 'minutes' },
   'upasona.scheduleSyncDays': { label: 'Days of schedule kept on phones', help: 'At least 30 so alarms keep ringing offline.', unit: 'days' },
   'ashtanga.dailyTargets': { label: 'Ashtanga daily targets', help: 'Minutes per limb that count as a full day in the radar chart.' },
+  'ashtanga.fullDayLimbs': { label: 'Limbs for a green Ashtanga day', help: 'How many of the eight limbs make a day green in the practice calendar; fewer is yellow, none is red.', unit: 'limbs' },
   'chatbot.enabled': { label: 'Assistant is on', help: 'Turn off to hide the assistant in every app at once.' },
   'chatbot.blockedTopics': { label: 'Topics the assistant declines', help: 'One per line; questions on these get a polite refusal (e.g. astrology, horoscopes).' },
   'chatbot.disclaimer': { label: 'Assistant disclaimer', help: 'Shown above every conversation.' },

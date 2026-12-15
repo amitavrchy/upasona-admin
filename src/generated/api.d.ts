@@ -1524,6 +1524,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/upasona/alarm-tones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UpasonaPublicController_alarmTones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/upasona/today": {
         parameters: {
             query?: never;
@@ -2062,6 +2078,150 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminUpasonaScheduleController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_list"];
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_get"];
+        put?: never;
+        post?: never;
+        delete: operations["AdminUpasonaAlarmToneController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["AdminUpasonaAlarmToneController_update"];
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_bulkTransition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminUpasonaAlarmToneController_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/upasona/alarm-tones/{id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminUpasonaAlarmToneController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2700,6 +2860,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AshtangaUserController_radar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ashtanga/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AshtangaUserController_history"];
         put?: never;
         post?: never;
         delete?: never;
@@ -15222,6 +15398,23 @@ export interface operations {
             };
         };
     };
+    UpasonaPublicController_alarmTones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     UpasonaUserController_today: {
         parameters: {
             query?: never;
@@ -15455,9 +15648,9 @@ export interface operations {
                             start: string;
                             end: string;
                         } | null;
-                        /** @enum {string} */
-                        sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
+                        sound?: ("conch" | "bell" | "temple_bell" | "flute" | "om" | "default") | string;
                         preReminder?: boolean;
+                        preReminderMinutes?: number | null;
                         days?: number[];
                     };
                     evening?: {
@@ -15467,9 +15660,9 @@ export interface operations {
                             start: string;
                             end: string;
                         } | null;
-                        /** @enum {string} */
-                        sound?: "conch" | "bell" | "temple_bell" | "flute" | "om" | "default";
+                        sound?: ("conch" | "bell" | "temple_bell" | "flute" | "om" | "default") | string;
                         preReminder?: boolean;
+                        preReminderMinutes?: number | null;
                         days?: number[];
                     };
                     snoozeMinutes?: number;
@@ -16267,6 +16460,305 @@ export interface operations {
         };
     };
     AdminUpasonaScheduleController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                q?: string;
+                status?: "draft" | "review" | "approved" | "published" | "archived";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    audioKey: string;
+                    durationSeconds?: number | null;
+                    /** @default 0 */
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_export: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    audioKey?: string;
+                    durationSeconds?: number | null;
+                    sortOrder?: number;
+                    /** Format: uuid */
+                    sourceId?: string | null;
+                    license?: string;
+                    attribution?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_import: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rows?: {
+                        [key: string]: unknown;
+                    }[];
+                    csv?: string;
+                    /** @default false */
+                    dryRun?: boolean;
+                    defaults?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_bulkTransition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_transition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    to: "draft" | "review" | "approved" | "published" | "archived";
+                    note?: string;
+                    /** Format: date-time */
+                    publishAt?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_versions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpasonaAlarmToneController_restore: {
         parameters: {
             query?: never;
             header?: never;
@@ -17750,6 +18242,26 @@ export interface operations {
             query?: {
                 period?: "week" | "month";
                 date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AshtangaUserController_history: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
             };
             header?: never;
             path?: never;
