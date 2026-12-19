@@ -300,6 +300,12 @@ function EventExtras({ row, onChanged }: { row: Row; onChanged: () => void }) {
   const going = list.filter((a) => a.status === 'going');
   return (
     <>
+      <Box title={row.kind === 'onusthan' ? 'Onusthan: invitations and contributions' : 'Invitations and updates'}>
+        <p className="small muted">Invite people by division, membership type or name, set their contribution, confirm payments and post updates.</p>
+        <Link className="btn btn-sm" href={`/events/${row.id}`}>
+          Open invitations and updates
+        </Link>
+      </Box>
       <Box title="Attendees">
         <p className="small">
           {going.length} going{row.capacity ? ` of ${row.capacity}` : ''}, {list.filter((a) => a.status === 'waitlist').length} on the waitlist, {list.filter((a) => a.status === 'interested').length} interested

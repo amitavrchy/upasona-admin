@@ -73,11 +73,16 @@ export const RESOURCES: Resource[] = [
   r('scripture/verses', 'Verses', 'verse', 'scripture', ['textId', 'chapter', 'number', 'translation', 'status']),
   r('scripture/commentaries', 'Commentaries', 'commentary', 'scripture', ['verseId', 'author', 'tradition', 'status']),
   r('scripture/plans', 'Reading plans', 'reading plan', 'scripture', ['title', 'days', 'isCustom', 'status', 'updatedAt']),
-  r('daily/mantras', 'Daily mantras', 'mantra', 'daily_content', ['sanskrit', 'meaning', 'scheduledDate', 'status']),
+  r('daily/mantras', 'Daily mantras', 'mantra', 'daily_content', ['title', 'slot', 'sanskrit', 'scheduledDate', 'status'], {
+    hint: 'Slot "morning" is the mantra of the day (home screen and the morning push); "night" is the bedtime (shayan) mantra pushed at night. Give each a title and its meaning (ortho).',
+  }),
+  r('conduct/items', 'Daily tracker items', 'tracker item', 'daily_content', ['name', 'key', 'groupName', 'timeOfDay', 'sortOrder', 'active'], {
+    hint: 'The columns of the daily conduct tracker (dainik jibonachoron) people tick each day. Keep the key fixed once in use; switch an item off instead of deleting it.',
+  }),
   r('daily/motivation', 'Motivational content', 'item', 'daily_content', ['kind', 'body', 'author', 'scheduledDate', 'status']),
   r('library/categories', 'Library categories', 'category', 'library', ['name', 'slug', 'sortOrder']),
   r('library/books', 'Books', 'book', 'library', ['title', 'author', 'language', 'license', 'status'], { refs: { categoryId: 'library/categories' } }),
-  r('sanskrit/courses', 'Courses', 'course', 'sanskrit', ['title', 'level', 'sortOrder', 'status']),
+  r('sanskrit/courses', 'Courses', 'course', 'sanskrit', ['title', 'subject', 'level', 'sortOrder', 'status'], { hint: 'Subject "hindi" puts a course under Hindi lessons in the app; "sanskrit" under Sanskrit.' }),
   r('sanskrit/units', 'Units', 'unit', 'sanskrit', ['courseId', 'title', 'position']),
   r('sanskrit/lessons', 'Lessons', 'lesson', 'sanskrit', ['title', 'unitId', 'position', 'xp', 'status']),
   r('sanskrit/exercises', 'Exercises', 'exercise', 'sanskrit', ['type', 'prompt', 'lessonId', 'testId', 'position']),
@@ -89,7 +94,7 @@ export const RESOURCES: Resource[] = [
   r('audio/albums', 'Albums', 'album', 'audio', ['title', 'artist', 'tradition', 'status']),
   r('audio/tracks', 'Tracks', 'track', 'audio', ['title', 'artist', 'albumId', 'durationSeconds', 'status']),
   r('videos', 'Videos', 'video', 'videos', ['title', 'category', 'provider', 'durationSeconds', 'status', 'updatedAt'], {
-    hint: 'Upload a file (provider "upload" with a video key) or link a YouTube, Vimeo or direct HTTPS video URL.',
+    hint: 'Upload a file (provider "upload" with a video key) or link a YouTube, Vimeo or direct HTTPS video URL. Category "sadhay class" lists a video under the sadhay class recordings.',
   }),
 
   r('quiz/categories', 'Quiz categories', 'category', 'quiz', ['name', 'slug', 'sortOrder']),
@@ -108,14 +113,16 @@ export const RESOURCES: Resource[] = [
   r('donations/appeals', 'Donation appeals', 'appeal', 'donations', ['title', 'audience', 'status', 'scheduledAt', 'sentAt', 'recipients'], {
     hint: 'Ask for donations with the context (why, for what, by when). Saved appeals are sent as a push notification to everyone, all members, or chosen membership types.',
   }),
-  r('membership/tiers', 'Membership types', 'membership type', 'membership', ['name', 'code', 'monthlyFee', 'openForApplication', 'active', 'sortOrder'], {
-    hint: 'Kinds of membership (general, life, patron, student...). Monthly fee is in paisa: 20000 = ৳200. Turn off "open for application" for types the committee gives.',
+  r('membership/tiers', 'Membership types', 'membership type', 'membership', ['name', 'code', 'monthlyFee', 'uniformFee', 'openForApplication', 'active', 'sortOrder'], {
+    hint: 'Kinds of membership: Sangothonik, Onushari, Sodosso... Monthly fee is in paisa: 20000 = ৳200. "Uniform fee" = everyone of the type pays this fee (changing it changes all their dues from this month); off = the fee is set per member when you add them. Turn off "open for application" for types the committee gives.',
   }),
   r('membership/roles', 'Member roles', 'member role', 'membership', ['name', 'code', 'active', 'sortOrder'], { hint: 'Positions members hold (president, secretary, treasurer, volunteer...). Assign them on a member’s page.' }),
   r('messaging/templates', 'Message templates', 'message template', 'messaging', ['name', 'channel', 'body', 'active', 'sortOrder'], {
     hint: 'Saved texts for SMS and WhatsApp. Placeholders: {name}, {memberNo}, {owed}, {months}, {org}.',
   }),
-  r('events', 'Events', 'event', 'events', ['title', 'kind', 'startsAt', 'capacity', 'cancelledAt', 'status']),
+  r('events', 'Events', 'event', 'events', ['title', 'kind', 'startsAt', 'recurrence', 'regionId', 'cancelledAt', 'status'], {
+    hint: 'Sadhay: set the time, place and division (region); everyone in that division gets a push the day before and 1 hour before. Weekly repeats it. Onusthan: add the timeline, poster and contribution, then open the event to invite people, confirm contributions and post updates.',
+  }),
   r('forum/categories', 'Forum categories', 'category', 'forum', ['name', 'slug', 'locked', 'sortOrder']),
   r('forum/moderation-terms', 'Moderation terms', 'term', 'forum', ['pattern', 'kind', 'category', 'action', 'enabled']),
 
@@ -177,6 +184,7 @@ export const NAV: NavGroup[] = [
       c('sanskrit/words'),
       { label: 'Daily queue', href: '/daily/queue', module: 'daily_content' },
       c('daily/mantras'),
+      c('conduct/items'),
       c('daily/motivation'),
       c('library/books'),
       c('library/categories'),
@@ -243,7 +251,7 @@ export const NAV: NavGroup[] = [
       { label: 'Monthly dues sheet', href: '/membership/sheet', module: 'membership' },
       c('membership/tiers'),
       c('membership/roles'),
-      { label: 'Membership settings', href: '/membership/settings', module: 'settings' },
+      { label: 'Membership and premium settings', href: '/membership/settings', module: 'settings' },
     ],
   },
   {
