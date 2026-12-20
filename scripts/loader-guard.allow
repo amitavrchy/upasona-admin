@@ -1,0 +1,2 @@
+# Reviewed: test harness runs the inline theme bootstrap script.
+src/lib/theme.test.ts
