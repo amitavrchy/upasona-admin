@@ -30,6 +30,9 @@ const ABOUT: Record<string, { label: string; help: string; unit?: string }> = {
   'premium.benefits': { label: 'What premium includes', help: 'Lines shown on the premium screen: an icon name, a title and a short text per line.' },
   'membership.maxAdvanceMonths': { label: 'Months of dues payable ahead', help: 'How far ahead members may pay.', unit: 'months' },
   'membership.paymentAccounts': { label: 'Where members pay dues', help: 'Easier to edit under Membership settings.' },
+  'branding.poweredBy': { label: 'Powered-by line', help: 'Easier to edit under Songothon and powered-by.' },
+  'sangathan.profile': { label: 'About the organisation', help: 'Easier to edit under Songothon and powered-by.' },
+  'sangathan.showCommittee': { label: 'Publish office bearers', help: 'Easier to edit under Songothon and powered-by.' },
   'app.minSupportedVersion': { label: 'Oldest app version allowed', help: 'Older versions are asked to update.' },
 };
 
