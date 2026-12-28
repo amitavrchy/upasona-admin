@@ -7,6 +7,7 @@ import { Bars, ChartCard } from '@/components/charts';
 import { useT } from '@/components/locale';
 import { useMembershipOptions } from '@/components/membership';
 import { errorText, useToast } from '@/components/providers';
+import { DivisionSelect } from '@/components/songothon';
 import { Badge, ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
 import { api, download } from '@/lib/api';
 import { date, money, number, type Localized } from '@/lib/format';
@@ -41,6 +42,7 @@ export default function DuesSheetPage() {
 function DuesSheet() {
   const t = useT();
   const [tab, setTab] = useState<'sheet' | 'collections'>('sheet');
+  const [regionId, setRegionId] = useState('');
   return (
     <>
       <PageHeader title={t('Monthly dues sheet')} intro={t('Who has paid for a month and who still owes, and what was collected each month. Download the sheet as CSV for the committee.')} />
@@ -52,18 +54,21 @@ function DuesSheet() {
           { value: 'collections', label: t('Collections') },
         ]}
       />
-      {tab === 'sheet' ? <Sheet /> : <Collections />}
+      <div className="filters">
+        <DivisionSelect value={regionId} onChange={setRegionId} />
+      </div>
+      {tab === 'sheet' ? <Sheet regionId={regionId} /> : <Collections regionId={regionId} />}
     </>
   );
 }
 
-function Sheet() {
+function Sheet({ regionId }: { regionId: string }) {
   const t = useT();
   const toast = useToast();
   const o = useMembershipOptions();
   const [chosen, setPeriod] = useState('');
   const period = chosen || o.data?.currentPeriod || '';
-  const q = useQuery({ queryKey: ['dues-sheet', period], queryFn: () => api<SheetRow[]>('/admin/membership/sheet', { query: { period } }), enabled: !!period });
+  const q = useQuery({ queryKey: ['dues-sheet', period, regionId], queryFn: () => api<SheetRow[]>('/admin/membership/sheet', { query: { period, regionId } }), enabled: !!period });
   const rows = q.data ?? [];
   const cur = rows.find((r) => r.amount !== null)?.currency ?? 'BDT';
   const paid = rows.filter((r) => r.status === 'paid');
@@ -79,7 +84,7 @@ function Sheet() {
         <button type="button" className="btn btn-sm" onClick={() => setPeriod(addMonths(period, 1))} aria-label={t('Next month')}>
           ›
         </button>
-        <button type="button" className="btn" disabled={!period} onClick={() => download('/admin/membership/sheet', `dues-${period}.csv`, { period, format: 'csv' }).catch((e) => toast(errorText(e), 'error'))}>
+        <button type="button" className="btn" disabled={!period} onClick={() => download('/admin/membership/sheet', `dues-${period}.csv`, { period, regionId, format: 'csv' }).catch((e) => toast(errorText(e), 'error'))}>
           {t('Download CSV')}
         </button>
       </div>
@@ -150,12 +155,12 @@ function Sheet() {
   );
 }
 
-function Collections() {
+function Collections({ regionId }: { regionId: string }) {
   const t = useT();
   const year = new Date().getFullYear();
   const [from, setFrom] = useState(`${year}-01-01`);
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
-  const q = useQuery({ queryKey: ['dues-collections', from, to], queryFn: () => api<Collection[]>('/admin/membership/collections', { query: { from, to } }) });
+  const q = useQuery({ queryKey: ['dues-collections', from, to, regionId], queryFn: () => api<Collection[]>('/admin/membership/collections', { query: { from, to, regionId } }) });
   const rows = q.data ?? [];
   const months = [...new Set(rows.map((r) => r.month))];
   const cur = rows[0]?.currency ?? 'BDT';

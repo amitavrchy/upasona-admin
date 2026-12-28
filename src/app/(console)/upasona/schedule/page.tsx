@@ -7,15 +7,17 @@ import { Bars, ChartCard, TimeColumns, pct } from '@/components/charts';
 import { ImportDialog } from '@/components/import-dialog';
 import { errorText, useSession, useToast } from '@/components/providers';
 import { RefMulti } from '@/components/ref-select';
+import { SunTimesPanel } from '@/components/sun-times';
 import { MonthGrid, MonthNav, RegionSelect, addDaysIso, daysInMonth, monthStart, todayIso, useDefaultRegion } from '@/components/tools';
 import { ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
 import { api, exportFile } from '@/lib/api';
 import { number, show } from '@/lib/format';
+import type { SunInfo } from '@/lib/sun-times';
 
-type Entry = { id: string; date: string; slot: 'morning' | 'evening'; time: string; windowMinutes: number; sessionId: string | null; note: string | null; sessionTitle: unknown; sessionStatus: string | null };
+type Entry = { /** Null: no entry typed, the time comes from the sun. */ id: string | null; sun: SunInfo | null; date: string; slot: 'morning' | 'evening'; time: string; windowMinutes: number; sessionId: string | null; note: string | null; sessionTitle: unknown; sessionStatus: string | null };
 type Issue = { date: string; level: 'error' | 'warning'; code: string; message: string };
-type Calendar = { region: { id: string; code: string; timezone: string }; from: string; to: string; days: { date: string; morning: Entry | null; evening: Entry | null; issues: Issue[] }[] };
-type Validation = { ok: boolean; regions: { region: { id: string; code: string }; from: string; to: string; coverageDays: number; errors: number; warnings: number; issues: Issue[] }[] };
+type Calendar = { bySun: boolean; region: { id: string; code: string; timezone: string }; from: string; to: string; days: { date: string; morning: Entry | null; evening: Entry | null; issues: Issue[] }[] };
+type Validation = { ok: boolean; regions: { region: { id: string; code: string }; from: string; to: string; coverageDays: number; bySun: boolean; errors: number; warnings: number; issues: Issue[] }[] };
 
 type Tab = 'calendar' | 'validate' | 'copy' | 'analytics';
 
@@ -32,11 +34,16 @@ function ScheduleManager() {
   const region = useDefaultRegion();
   const qc = useQueryClient();
   const { can } = useSession();
+  const today = useQuery({
+    queryKey: ['schedule', 'calendar', region.value, 'today'],
+    queryFn: () => api<Calendar>('/admin/upasona/schedule-tools/calendar', { query: { regionId: region.value, from: todayIso(), days: 1 } }),
+    enabled: !!region.value,
+  });
   return (
     <>
       <PageHeader
         title="Upasona schedule"
-        intro="Morning and evening times per date and region. The app keeps at least 30 days on the phone so alarms ring offline, so keep every region covered well ahead."
+        intro="Morning and evening times per date and region, by sunrise and sunset or as typed. The app keeps them on the phone so alarms ring offline."
         actions={
           can('upasona', 'write') ? (
             <>
@@ -60,6 +67,7 @@ function ScheduleManager() {
       <div className="filters">
         <RegionSelect value={region.value} onChange={region.setValue} />
       </div>
+      <SunTimesPanel today={today.data ? { day: today.data.days[0], timezone: today.data.region.timezone } : undefined} />
       <Tabs
         value={tab}
         onChange={setTab}
@@ -95,7 +103,11 @@ function CalendarView({ regionId }: { regionId: string }) {
   const errors = cal.data?.days.filter((d) => d.date >= todayIso()).reduce((n, d) => n + d.issues.filter((i) => i.level === 'error').length, 0) ?? 0;
   const today = todayIso();
   const entry = (date: string, slot: 'morning' | 'evening', e: Entry | null) =>
-    !e && date < today ? null : e ? (
+    !e && date < today ? null : e && !e.id ? (
+      <span className={`chip${slot === 'evening' ? ' chip-evening' : ''}`} title={`${slot} ${e.time.slice(0, 5)}`}>
+        {e.time.slice(0, 5)} Default session
+      </span>
+    ) : e ? (
       <Link href={`/c/upasona/schedules/${e.id}`} className={`chip${slot === 'evening' ? ' chip-evening' : ''}`} title={`${slot} ${e.time.slice(0, 5)} · ${show(e.sessionTitle)}`}>
         {e.time.slice(0, 5)} {e.sessionTitle ? show(e.sessionTitle) : 'Default session'}
       </Link>
@@ -109,7 +121,7 @@ function CalendarView({ regionId }: { regionId: string }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
         <MonthNav month={month} onChange={setMonth} />
         <span className="muted small">
-          {cal.data ? (errors ? `${errors} problems in the days ahead. Days in red need a time.` : 'Every upcoming day this month has both sessions.') : null} Times are local to {cal.data?.region.timezone ?? 'the region'}.
+          {cal.data ? (errors ? `${errors} problems in the days ahead. Days in red need a time.` : 'Every upcoming day this month has both sessions.') : null} {cal.data?.bySun ? 'Times follow sunrise and sunset.' : null} Times are local to {cal.data?.region.timezone ?? 'the region'}.
         </span>
       </div>
       <ErrorBox error={cal.error} />
@@ -172,7 +184,7 @@ function ValidationView({ regionId }: { regionId: string }) {
               {r.region.code} <span className={`badge badge-${r.errors ? 'error' : 'ok'}`}>{r.errors ? `${r.errors} errors` : 'Ready'}</span>
             </h2>
             <dl className="stat-row" style={{ marginBottom: 10 }}>
-              <Stat label="Covered ahead" value={`${r.coverageDays} days`} />
+              <Stat label="Covered ahead" value={r.bySun ? 'Every day' : `${r.coverageDays} days`} />
               <Stat label="Errors" value={r.errors} />
               <Stat label="Warnings" value={r.warnings} />
             </dl>

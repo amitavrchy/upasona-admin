@@ -8,6 +8,10 @@ export const addDaysIso = (d: string, n: number) => {
 export const monthStart = (d: string) => `${d.slice(0, 7)}-01`;
 export const daysInMonth = (d: string) => new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)), 0)).getUTCDate();
 export const monthLabel = (d: string) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+/** "2026-12-01" → "Dec 26", for month axes. */
+export const shortMonth = (d: string) => new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(`${d.slice(0, 7)}-01T00:00:00Z`));
+/** The last day of a one-year term starting on `d` (29 February ends on 28 February). */
+export const yearFrom = (d: string) => (d.slice(4) === '-02-29' ? `${Number(d.slice(0, 4)) + 1}-02-28` : addDaysIso(`${Number(d.slice(0, 4)) + 1}${d.slice(4)}`, -1));
 export const weekday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 
 /** Local wall time in a zone → ISO instant (for times entered as HH:MM for a region). */

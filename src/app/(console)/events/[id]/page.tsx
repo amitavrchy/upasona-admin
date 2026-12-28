@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { errorText, useSession, useToast } from '@/components/providers';
@@ -42,6 +43,7 @@ export default function OnusthanPage() {
 }
 
 function Onusthan({ id }: { id: string }) {
+  const { can } = useSession();
   const event = useQuery({ queryKey: ['row', 'events', id], queryFn: () => api<EventRow>(`/admin/events/${id}`) });
   const [filter, setFilter] = useState('');
   const invites = useQuery({ queryKey: ['onusthan-invites', id, filter], queryFn: () => api<Invites>(`/admin/event-tools/${id}/invites`, { query: { contribution: filter || undefined } }) });
@@ -58,6 +60,18 @@ function Onusthan({ id }: { id: string }) {
           { label: 'Edit event', href: `/c/events/${id}` },
         ]}
         intro={`${dateTime(e.startsAt)} · ${e.inviteOnly ? 'invited people only' : 'open to everyone'}${e.contributionAmount ? ` · contribution ${money(e.contributionAmount, e.currency)}` : ''}`}
+        actions={
+          <>
+            <Link className="btn" href={`/songothon/attendance/${id}`}>
+              Attendance
+            </Link>
+            {can('funds') ? (
+              <Link className="btn" href={`/funds/programs/${id}`}>
+                Accounts
+              </Link>
+            ) : null}
+          </>
+        }
       />
       {t ? (
         <div className="stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 16 }}>

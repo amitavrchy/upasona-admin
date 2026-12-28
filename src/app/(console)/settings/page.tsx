@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 
 /** What each setting does, in staff terms. Unknown keys still show, with their key as the label. */
 const ABOUT: Record<string, { label: string; help: string; unit?: string }> = {
+  'upasona.sunTimes': { label: 'Upasona time by sunrise and sunset', help: 'Easier to edit in the Schedule manager. Minutes from sunrise and sunset; negative = before.' },
   'upasona.missedNudgeDelayMinutes': { label: 'Gentle nudge after a missed upasona', help: 'How long after the session window closes before the reminder with a benefit card is sent.', unit: 'minutes' },
   'upasona.preReminderMinutes': { label: 'Pre-reminder before each session', help: 'The heads-up notification before the alarm.', unit: 'minutes' },
   'upasona.scheduleSyncDays': { label: 'Days of schedule kept on phones', help: 'At least 30 so alarms keep ringing offline.', unit: 'days' },

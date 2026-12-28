@@ -4,7 +4,7 @@
 export type AdminModule =
   | 'dashboard' | 'users' | 'roles' | 'audit' | 'media' | 'sources' | 'regions' | 'translations' | 'notifications'
   | 'upasona' | 'pranayam' | 'ashtanga' | 'scripture' | 'daily_content' | 'library' | 'panjika' | 'audio'
-  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'payments' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
+  | 'sanskrit' | 'quiz' | 'chatbot' | 'names' | 'kids' | 'temples' | 'pandits' | 'donations' | 'membership' | 'payments' | 'funds' | 'messaging' | 'tenants' | 'events' | 'forum' | 'videos' | 'settings';
 
 export type AdminAction = 'read' | 'write' | 'review' | 'publish' | 'delete';
 
@@ -41,6 +41,7 @@ export const SHARED_REFS: Record<string, string> = {
   templeId: 'temples',
   festivalId: 'panjika/festivals',
   campaignId: 'donations/campaigns',
+  eventId: 'events',
   tierIds: 'membership/tiers',
   tierId: 'membership/tiers',
   roleId: 'membership/roles',
@@ -121,7 +122,7 @@ export const RESOURCES: Resource[] = [
     hint: 'Saved texts for SMS and WhatsApp. Placeholders: {name}, {memberNo}, {owed}, {months}, {org}.',
   }),
   r('events', 'Events', 'event', 'events', ['title', 'kind', 'startsAt', 'recurrence', 'regionId', 'cancelledAt', 'status'], {
-    hint: 'Sadhay: set the time, place and division (region); everyone in that division gets a push the day before and 1 hour before. Weekly repeats it. Onusthan: add the timeline, poster and contribution, then open the event to invite people, confirm contributions and post updates.',
+    hint: 'Sadhay: set the time, place and division (region); everyone in that division gets a push the day before and 1 hour before. Weekly or monthly repeats it. Onusthan: add the timeline, poster and contribution, then open the event to invite people, confirm contributions and post updates.',
   }),
   r('forum/categories', 'Forum categories', 'category', 'forum', ['name', 'slug', 'locked', 'sortOrder']),
   r('forum/moderation-terms', 'Moderation terms', 'term', 'forum', ['pattern', 'kind', 'category', 'action', 'enabled']),
@@ -159,18 +160,27 @@ export const NAV: NavGroup[] = [
   {
     label: 'Songothon',
     items: [
-      { label: 'Songothon and powered-by', href: '/sangathan', module: 'settings' },
+      { label: 'Member activity', href: '/songothon', module: 'membership' },
       { label: 'Members', href: '/membership', module: 'membership' },
+      { label: 'Member tags', href: '/songothon/tags', module: 'membership' },
+      { label: 'Committees', href: '/songothon/committees', module: 'membership' },
+      { label: 'Purohits', href: '/songothon/purohits', module: 'membership' },
       { label: 'Dues payments', href: '/membership/payments', module: 'payments' },
       { label: 'Monthly dues sheet', href: '/membership/sheet', module: 'membership' },
       c('membership/tiers'),
       c('membership/roles'),
       { label: 'Membership and premium settings', href: '/membership/settings', module: 'settings' },
       c('events'),
+      { label: 'Attendance', href: '/songothon/attendance', module: 'events' },
       { label: 'Donations', href: '/donations', module: 'payments' },
       { label: 'Donation accounts', href: '/donations/settings', module: 'settings' },
       c('donations/campaigns'),
       c('donations/appeals'),
+      { label: 'Fund and costs', href: '/funds', module: 'funds' },
+      { label: 'Cash book', href: '/funds/entries', module: 'funds' },
+      { label: 'Programme accounts', href: '/funds/programs', module: 'funds' },
+      { label: 'Charity collections', href: '/funds/campaigns', module: 'funds' },
+      { label: 'Songothon and powered-by', href: '/sangathan', module: 'settings' },
       { label: 'Message people', href: '/messaging', module: 'messaging' },
       c('messaging/templates'),
       { label: 'Message log', href: '/messaging/log', module: 'messaging' },

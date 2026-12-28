@@ -10372,6 +10372,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/donations/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DonationsAdminController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/donations/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DonationsAdminController_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/donations/{id}/verify": {
         parameters: {
             query?: never;
@@ -10862,10 +10894,90 @@ export interface paths {
         get: operations["MembershipAdminController_detail"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["MembershipAdminController_remove"];
         options?: never;
         head?: never;
         patch: operations["MembershipAdminController_update"];
+        trace?: never;
+    };
+    "/admin/membership/members/{id}/remarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MembershipAdminController_remarks"];
+        put?: never;
+        post: operations["MembershipAdminController_addRemark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/membership/members/{id}/remarks/{remarkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["MembershipAdminController_removeRemark"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/membership/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MembershipAdminController_tags"];
+        put?: never;
+        post: operations["MembershipAdminController_createTag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/membership/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["MembershipAdminController_removeTag"];
+        options?: never;
+        head?: never;
+        patch: operations["MembershipAdminController_updateTag"];
+        trace?: never;
+    };
+    "/admin/membership/tag-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MembershipAdminController_tagMembers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/admin/membership/members/{id}/approve": {
@@ -12036,6 +12148,358 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/songothon/divisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_divisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/members/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/purohits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_purohits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/members/{id}/purohit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SongothonController_assignPurohit"];
+        post?: never;
+        delete: operations["SongothonController_removePurohit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/committees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_listCommittees"];
+        put?: never;
+        post: operations["SongothonController_createCommittee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/committees/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_committee"];
+        put?: never;
+        post?: never;
+        delete: operations["SongothonController_removeCommittee"];
+        options?: never;
+        head?: never;
+        patch: operations["SongothonController_updateCommittee"];
+        trace?: never;
+    };
+    "/admin/songothon/committees/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SongothonController_setSeats"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/committees/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SongothonController_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/committees/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SongothonController_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/committees/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SongothonController_renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/events/{id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_sessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/songothon/events/{id}/sessions/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SongothonController_roll"];
+        put: operations["SongothonController_take"];
+        post?: never;
+        delete: operations["SongothonController_removeSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_options"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/programs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_programs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/programs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_program"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_campaigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_entries"];
+        put?: never;
+        post: operations["FundsController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/entries/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FundsController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/funds/entries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FundsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["FundsController_update"];
+        trace?: never;
+    };
     "/forum/categories": {
         parameters: {
             query?: never;
@@ -12986,7 +13450,7 @@ export interface operations {
             header?: never;
             path: {
                 role: "editor" | "moderator" | "content_reviewer";
-                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "membership" | "payments" | "messaging" | "tenants" | "events" | "forum" | "videos" | "settings";
+                module: "dashboard" | "users" | "roles" | "audit" | "media" | "sources" | "regions" | "translations" | "notifications" | "upasona" | "pranayam" | "ashtanga" | "scripture" | "daily_content" | "library" | "panjika" | "audio" | "sanskrit" | "quiz" | "chatbot" | "names" | "kids" | "temples" | "pandits" | "donations" | "membership" | "funds" | "payments" | "messaging" | "tenants" | "events" | "forum" | "videos" | "settings";
             };
             cookie?: never;
         };
@@ -13281,6 +13745,8 @@ export interface operations {
                     /** @enum {string} */
                     role?: "user" | "super_admin" | "editor" | "moderator" | "content_reviewer";
                     disabled?: boolean;
+                    /** Format: uuid */
+                    scopeRegionId?: string | null;
                 };
             };
         };
@@ -33627,9 +34093,10 @@ export interface operations {
     DonationsAdminController_list: {
         parameters: {
             query?: {
+                regionId?: string;
                 campaignId?: string;
                 status?: "pending" | "succeeded" | "failed" | "cancelled" | "refunded";
-                method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "other";
+                method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "other" | "cash";
                 from?: string;
                 to?: string;
                 q?: string;
@@ -33653,6 +34120,7 @@ export interface operations {
     DonationsAdminController_report: {
         parameters: {
             query: {
+                regionId?: string;
                 from: string;
                 to: string;
                 campaignId?: string;
@@ -33661,6 +34129,72 @@ export interface operations {
             };
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationsAdminController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    campaignId: string;
+                    amount: number;
+                    /**
+                     * @default BDT
+                     * @enum {string}
+                     */
+                    currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP" | "CAD" | "AUD" | "SGD" | "AED" | "MYR" | "NZD" | "JPY";
+                    /** @enum {string} */
+                    method: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "other" | "cash";
+                    transactionId?: string;
+                    payerAccount?: string;
+                    /** Format: date */
+                    paidOn: string;
+                    /** Format: uuid */
+                    membershipId?: string;
+                    donorName?: string;
+                    /** Format: email */
+                    donorEmail?: string;
+                    donorPhone?: string;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    /** @default false */
+                    anonymous?: boolean;
+                    message?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DonationsAdminController_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -33797,6 +34331,10 @@ export interface operations {
                     } | null;
                     /** Format: uuid */
                     templeId?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    /** Format: uuid */
+                    eventId?: string | null;
                     beneficiary: string;
                     registrationInfo?: string | null;
                     /**
@@ -33919,6 +34457,10 @@ export interface operations {
                     } | null;
                     /** Format: uuid */
                     templeId?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    /** Format: uuid */
+                    eventId?: string | null;
                     beneficiary?: string;
                     registrationInfo?: string | null;
                     /** @enum {string} */
@@ -34565,7 +35107,9 @@ export interface operations {
     };
     MembershipAdminController_overview: {
         parameters: {
-            query?: never;
+            query?: {
+                regionId?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -34583,6 +35127,9 @@ export interface operations {
     MembershipAdminController_list: {
         parameters: {
             query?: {
+                regionId?: string | "none";
+                tagId?: string;
+                joinedFrom?: string;
                 status?: "pending" | "active" | "rejected" | "suspended" | "cancelled";
                 tierId?: string;
                 roleId?: string;
@@ -34623,6 +35170,9 @@ export interface operations {
                     tierId: string;
                     /** Format: uuid */
                     roleId?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    tagIds?: string[];
                     monthlyFee?: number;
                     duesStartPeriod?: string;
                     address?: string;
@@ -34658,6 +35208,25 @@ export interface operations {
             };
         };
     };
+    MembershipAdminController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MembershipAdminController_update: {
         parameters: {
             query?: never;
@@ -34674,6 +35243,8 @@ export interface operations {
                     tierId?: string;
                     /** Format: uuid */
                     roleId?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
                     monthlyFee?: number;
                     applyToUnpaid?: boolean;
                     fullName?: string;
@@ -34681,6 +35252,193 @@ export interface operations {
                     address?: string | null;
                     adminNote?: string | null;
                     duesStartPeriod?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_remarks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_addRemark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_removeRemark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                remarkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_tags: {
+        parameters: {
+            query?: {
+                regionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_createTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default slate
+                     * @enum {string}
+                     */
+                    color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_removeTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_updateTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    /**
+                     * @default slate
+                     * @enum {string}
+                     */
+                    color?: "slate" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MembershipAdminController_tagMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    membershipIds: string[];
+                    /** @default [] */
+                    add?: string[];
+                    /** @default [] */
+                    remove?: string[];
                 };
             };
         };
@@ -34893,6 +35651,7 @@ export interface operations {
     MembershipAdminController_payments: {
         parameters: {
             query?: {
+                regionId?: string;
                 status?: "submitted" | "verified" | "rejected";
                 method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "cash" | "other";
                 membershipId?: string;
@@ -34988,6 +35747,7 @@ export interface operations {
     MembershipAdminController_sheet: {
         parameters: {
             query: {
+                regionId?: string;
                 period: string;
                 format?: "json" | "csv";
             };
@@ -35008,6 +35768,7 @@ export interface operations {
     MembershipAdminController_collections: {
         parameters: {
             query: {
+                regionId?: string;
                 from: string;
                 to: string;
             };
@@ -36647,7 +37408,7 @@ export interface operations {
                      * @default none
                      * @enum {string}
                      */
-                    recurrence?: "none" | "weekly";
+                    recurrence?: "none" | "weekly" | "monthly";
                     /** Format: date */
                     recurrenceUntil?: string | null;
                     /** @default [] */
@@ -36677,6 +37438,7 @@ export interface operations {
                      * @enum {string}
                      */
                     currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    budgetAmount?: number | null;
                     contributionNote?: {
                         /** @default  */
                         bn?: string;
@@ -36804,7 +37566,7 @@ export interface operations {
                     capacity?: number | null;
                     coverKey?: string | null;
                     /** @enum {string} */
-                    recurrence?: "none" | "weekly";
+                    recurrence?: "none" | "weekly" | "monthly";
                     /** Format: date */
                     recurrenceUntil?: string | null;
                     timeline?: {
@@ -36829,6 +37591,7 @@ export interface operations {
                     contributionAmount?: number | null;
                     /** @enum {string} */
                     currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                    budgetAmount?: number | null;
                     contributionNote?: {
                         /** @default  */
                         bn?: string;
@@ -36990,6 +37753,757 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_divisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_dashboard: {
+        parameters: {
+            query?: {
+                regionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_activity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_purohits: {
+        parameters: {
+            query?: {
+                regionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_assignPurohit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    services: {
+                        key: string;
+                        name: {
+                            bn: string;
+                            en?: string;
+                            hi?: string;
+                            sa?: string;
+                        };
+                        durationMinutes: number;
+                        fee?: number | null;
+                        currency?: string | null;
+                        online?: boolean;
+                    }[];
+                    city?: string | null;
+                    serviceArea?: string | null;
+                    phone?: string | null;
+                    bio?: {
+                        /** @default  */
+                        bn?: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    } | null;
+                    /** @default [] */
+                    weeklyHours?: {
+                        day: number;
+                        start: string;
+                        end: string;
+                    }[];
+                    /** @default true */
+                    acceptingBookings?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_removePurohit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_listCommittees: {
+        parameters: {
+            query?: {
+                regionId?: string | "central";
+                status?: "draft" | "active" | "ended";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_createCommittee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    name: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    /** Format: date */
+                    startsOn: string;
+                    /** Format: date */
+                    endsOn: string;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_committee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_removeCommittee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_updateCommittee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    /** Format: date */
+                    startsOn?: string;
+                    /** Format: date */
+                    endsOn?: string;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_setSeats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    members: {
+                        /** Format: uuid */
+                        membershipId: string;
+                        /** Format: uuid */
+                        roleId: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_renew: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: {
+                        bn: string;
+                        en?: string;
+                        hi?: string;
+                        sa?: string;
+                    };
+                    /** Format: date */
+                    startsOn?: string;
+                    /** Format: date */
+                    endsOn?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_report: {
+        parameters: {
+            query?: {
+                regionId?: string;
+                from?: string;
+                to?: string;
+                kind?: "sadhay" | "onusthan" | "satsang" | "kirtan" | "festival" | "class" | "seva" | "retreat" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_sessions: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_roll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_take: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    present: string[];
+                    /** @default 0 */
+                    guests?: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongothonController_removeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_summary: {
+        parameters: {
+            query?: {
+                regionId?: string;
+                from?: string;
+                to?: string;
+                currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_options: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_programs: {
+        parameters: {
+            query?: {
+                regionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_program: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_campaigns: {
+        parameters: {
+            query?: {
+                regionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_entries: {
+        parameters: {
+            query?: {
+                regionId?: string;
+                kind?: "income" | "expense";
+                category?: "opening_balance" | "collection" | "grant" | "sale" | "interest" | "other_income" | "rent" | "utilities" | "salary" | "honorarium" | "food" | "decoration" | "sound" | "transport" | "printing" | "relief" | "equipment" | "maintenance" | "bank_charge" | "other_expense";
+                eventId?: string;
+                campaignId?: string;
+                from?: string;
+                to?: string;
+                q?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "income" | "expense";
+                    /** @enum {string} */
+                    category: "opening_balance" | "collection" | "grant" | "sale" | "interest" | "other_income" | "rent" | "utilities" | "salary" | "honorarium" | "food" | "decoration" | "sound" | "transport" | "printing" | "relief" | "equipment" | "maintenance" | "bank_charge" | "other_expense";
+                    amount: number;
+                    /** Format: date */
+                    occurredOn: string;
+                    description: string;
+                    party?: string | null;
+                    /** @enum {string|null} */
+                    method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "cash" | "other" | null;
+                    reference?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    /** Format: uuid */
+                    eventId?: string | null;
+                    /** Format: uuid */
+                    campaignId?: string | null;
+                    /**
+                     * @default BDT
+                     * @enum {string}
+                     */
+                    currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_export: {
+        parameters: {
+            query?: {
+                regionId?: string;
+                kind?: "income" | "expense";
+                category?: "opening_balance" | "collection" | "grant" | "sale" | "interest" | "other_income" | "rent" | "utilities" | "salary" | "honorarium" | "food" | "decoration" | "sound" | "transport" | "printing" | "relief" | "equipment" | "maintenance" | "bank_charge" | "other_expense";
+                eventId?: string;
+                campaignId?: string;
+                from?: string;
+                to?: string;
+                q?: string;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FundsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind?: "income" | "expense";
+                    /** @enum {string} */
+                    category?: "opening_balance" | "collection" | "grant" | "sale" | "interest" | "other_income" | "rent" | "utilities" | "salary" | "honorarium" | "food" | "decoration" | "sound" | "transport" | "printing" | "relief" | "equipment" | "maintenance" | "bank_charge" | "other_expense";
+                    amount?: number;
+                    /** Format: date */
+                    occurredOn?: string;
+                    description?: string;
+                    party?: string | null;
+                    /** @enum {string|null} */
+                    method?: "bkash" | "nagad" | "rocket" | "upay" | "bank" | "cash" | "other" | null;
+                    reference?: string | null;
+                    /** Format: uuid */
+                    regionId?: string | null;
+                    /** Format: uuid */
+                    eventId?: string | null;
+                    /** Format: uuid */
+                    campaignId?: string | null;
+                    /** @enum {string} */
+                    currency?: "BDT" | "INR" | "USD" | "EUR" | "GBP";
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {

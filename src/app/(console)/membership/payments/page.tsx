@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useT } from '@/components/locale';
 import { ReceiptButton, ReviewButtons } from '@/components/membership';
+import { DivisionSelect } from '@/components/songothon';
 import { OffsetPager } from '@/components/tools';
 import { Badge, ErrorBox, Gate, Loading, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -23,7 +24,7 @@ export default function DuesPaymentsPage() {
 
 function DuesPayments() {
   const t = useT();
-  const [f, setFilters] = useState({ status: 'submitted', method: '', q: '' });
+  const [f, setFilters] = useState({ status: 'submitted', method: '', regionId: '', q: '' });
   const [offset, setOffset] = useState(0);
   const setF = (next: typeof f) => {
     setFilters(next);
@@ -31,7 +32,7 @@ function DuesPayments() {
   };
   const list = useQuery({
     queryKey: ['member-payments', f, offset],
-    queryFn: () => api<PaymentRow[]>('/admin/membership/payments', { query: { status: f.status || undefined, method: f.method || undefined, q: f.q || undefined, limit: LIMIT, offset } }),
+    queryFn: () => api<PaymentRow[]>('/admin/membership/payments', { query: { status: f.status || undefined, method: f.method || undefined, q: f.q || undefined, regionId: f.regionId, limit: LIMIT, offset } }),
   });
   return (
     <>
@@ -55,6 +56,7 @@ function DuesPayments() {
             </option>
           ))}
         </select>
+        <DivisionSelect value={f.regionId} onChange={(regionId) => setF({ ...f, regionId })} />
       </div>
       <ErrorBox error={list.error} />
       {list.isLoading ? (

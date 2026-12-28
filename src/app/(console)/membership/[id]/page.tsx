@@ -1,12 +1,14 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useT } from '@/components/locale';
+import { ParticipationTab, PracticeTab, PurohitTab, RemarksTab } from '@/components/member-activity';
 import { ReceiptButton, RecordPaymentDialog, ReviewButtons, RoleSelect, TierSelect, useInvalidateMembership } from '@/components/membership';
 import { errorText, useSession, useToast } from '@/components/providers';
-import { Badge, ConfirmButton, ErrorBox, Gate, Loading, PageHeader, Stat } from '@/components/ui';
+import { DivisionSelect, TagList, TagPicker } from '@/components/songothon';
+import { Badge, ConfirmButton, ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
 import { api } from '@/lib/api';
 import { date, dateTime, money } from '@/lib/format';
 import { METHOD_NAMES, nameOf, periodLabel, toMajorText, toMinor, type MemberDetail } from '@/lib/membership';
@@ -20,11 +22,17 @@ export default function MemberPage() {
   );
 }
 
+const TABS = ['membership', 'practice', 'participation', 'remarks', 'purohit'] as const;
+type Tab = (typeof TABS)[number];
+
 function Member({ id }: { id: string }) {
   const t = useT();
   const { can } = useSession();
   const q = useQuery({ queryKey: ['member', id], queryFn: () => api<MemberDetail>(`/admin/membership/members/${id}`) });
   const [recording, setRecording] = useState(false);
+  const router = useRouter();
+  const asked = useSearchParams().get('tab');
+  const tab: Tab = TABS.find((x) => x === asked) ?? 'membership';
   const m = q.data;
   if (!m) return q.error ? <ErrorBox error={q.error} /> : <Loading />;
   const write = can('membership', 'write');
@@ -38,11 +46,39 @@ function Member({ id }: { id: string }) {
           <>
             <Badge value={m.status} /> {m.memberNo ? <strong className="num">{m.memberNo}</strong> : null} · {nameOf(m.tier?.name)}
             {m.role ? ` · ${nameOf(m.role.name)}` : ''}
+            {m.regionName ? ` · ${nameOf(m.regionName)}` : ''} <TagList tags={m.tags} />
             {m.statusReason ? <span className="muted"> · {m.statusReason}</span> : null}
           </>
         }
         actions={write ? <StatusActions m={m} onRecord={() => setRecording(true)} /> : null}
       />
+      <Tabs
+        value={tab}
+        onChange={(v) => router.replace(`/membership/${id}${v === 'membership' ? '' : `?tab=${v}`}`, { scroll: false })}
+        tabs={[
+          { value: 'membership', label: t('Membership and dues') },
+          { value: 'practice', label: t('Upasona and lifestyle') },
+          { value: 'participation', label: t('Participation and giving') },
+          { value: 'remarks', label: t('Remarks') },
+          { value: 'purohit', label: t('Purohit') },
+        ]}
+      />
+      {tab === 'practice' ? <PracticeTab id={id} /> : null}
+      {tab === 'participation' ? <ParticipationTab id={id} /> : null}
+      {tab === 'remarks' ? <RemarksTab id={id} /> : null}
+      {tab === 'purohit' ? <PurohitTab m={m} /> : null}
+      {tab === 'membership' ? <MembershipTab m={m} write={write} /> : null}
+      {recording ? <RecordPaymentDialog memberId={m.id} fee={m.monthlyFee} currency={m.currency} dues={m.dues} current={s.currentPeriod} onClose={() => setRecording(false)} /> : null}
+    </>
+  );
+}
+
+function MembershipTab({ m, write }: { m: MemberDetail; write: boolean }) {
+  const t = useT();
+  const { can } = useSession();
+  const s = m.summary;
+  return (
+    <>
       <dl className="stat-row" style={{ marginBottom: 16 }}>
         <Stat label={t('Monthly dues')} value={money(m.monthlyFee, m.currency)} />
         <Stat label={t('Owed')} value={s.owedMonths ? `${money(s.owedAmount, m.currency)} · ${t('{n} months', { n: s.owedMonths })}` : '—'} />
@@ -67,6 +103,7 @@ function Member({ id }: { id: string }) {
             <dt className="muted">{t('Dues start from')}</dt>
             <dd>{m.duesStartPeriod ? periodLabel(m.duesStartPeriod) : '—'}</dd>
           </dl>
+          {write ? <TagEditor m={m} /> : null}
           {m.note ? (
             <>
               <h3 style={{ marginTop: 12 }}>{t('Their message')}</h3>
@@ -74,12 +111,67 @@ function Member({ id }: { id: string }) {
             </>
           ) : null}
         </section>
-        {write ? <EditBox key={`${m.tierId}:${m.roleId}:${m.monthlyFee}:${m.adminNote}`} m={m} /> : null}
+        {write ? <EditBox key={`${m.tierId}:${m.roleId}:${m.monthlyFee}:${m.adminNote}:${m.regionId}`} m={m} /> : null}
       </div>
       <Payments m={m} />
       <DuesTable m={m} />
-      {recording ? <RecordPaymentDialog memberId={m.id} fee={m.monthlyFee} currency={m.currency} dues={m.dues} current={s.currentPeriod} onClose={() => setRecording(false)} /> : null}
+      {can('membership', 'delete') ? <DeleteMember m={m} /> : null}
     </>
+  );
+}
+
+/** Tags change at once, one tap each. */
+function TagEditor({ m }: { m: MemberDetail }) {
+  const t = useT();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const invalidate = useInvalidateMembership();
+  const now = m.tags.map((x) => x.id);
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h3 style={{ marginBottom: 6 }}>{t('Tags')}</h3>
+      <TagPicker
+        label={t('Tags')}
+        value={now}
+        onChange={async (next) => {
+          try {
+            await api('/admin/membership/tag-members', { body: { membershipIds: [m.id], add: next.filter((x) => !now.includes(x)), remove: now.filter((x) => !next.includes(x)) } });
+            invalidate();
+            void qc.invalidateQueries({ queryKey: ['member-tags'] });
+          } catch (e) {
+            toast(errorText(e), 'error');
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+/** For someone added by mistake. Members who paid cannot be deleted: that would change the accounts. */
+function DeleteMember({ m }: { m: MemberDetail }) {
+  const t = useT();
+  const toast = useToast();
+  const router = useRouter();
+  const qc = useQueryClient();
+  return (
+    <section className="section" style={{ marginTop: 28 }}>
+      <ConfirmButton
+        danger
+        label={t('Delete member')}
+        confirm={t('For a member added by mistake. Their dues, tags and remarks are deleted for good, but their app account stays. A member with payments cannot be deleted; end the membership instead.')}
+        onConfirm={async () => {
+          try {
+            await api(`/admin/membership/members/${m.id}`, { method: 'DELETE' });
+            toast(t('Member deleted'));
+            router.push('/membership');
+            // Not this member's own page: it is gone.
+            for (const key of ['members', 'membership-overview', 'dues-sheet', 'member-tags']) void qc.invalidateQueries({ queryKey: [key] });
+          } catch (e) {
+            toast(errorText(e), 'error');
+          }
+        }}
+      />
+    </section>
   );
 }
 
@@ -158,6 +250,8 @@ function EditBox({ m }: { m: MemberDetail }) {
   const t = useT();
   const [tierId, setTierId] = useState(m.tierId);
   const [roleId, setRoleId] = useState(m.roleId ?? '');
+  const [regionId, setRegionId] = useState(m.regionId ?? '');
+  const { division } = useSession();
   const [fee, setFee] = useState(toMajorText(m.monthlyFee));
   const [applyToUnpaid, setApply] = useState(false);
   const [phone, setPhone] = useState(m.phone ?? '');
@@ -176,6 +270,12 @@ function EditBox({ m }: { m: MemberDetail }) {
         <label htmlFor="ed-role">{t('Role')}</label>
         <RoleSelect id="ed-role" value={roleId} onChange={setRoleId} empty={t('No role')} />
       </div>
+      {division ? null : (
+        <div className="field">
+          <label htmlFor="ed-region">{t('Division')}</label>
+          <DivisionSelect id="ed-region" value={regionId} onChange={setRegionId} empty={t('No division')} />
+        </div>
+      )}
       <div className="field">
         <label htmlFor="ed-fee">
           {t('Monthly dues')} ({m.currency})
@@ -208,6 +308,7 @@ function EditBox({ m }: { m: MemberDetail }) {
               body: {
                 tierId,
                 roleId: roleId || null,
+                regionId: division || regionId === (m.regionId ?? '') ? undefined : regionId || null,
                 monthlyFee: feeMinor ?? undefined,
                 applyToUnpaid: feeChanged ? applyToUnpaid : undefined,
                 phone: phone.trim() || null,

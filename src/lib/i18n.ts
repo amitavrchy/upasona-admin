@@ -2,6 +2,8 @@
 // shell, navigation, content-type names and the shared list/editor/workflow screens. Anything
 // without a translation falls back to English. Content itself is always edited in all languages.
 
+import { SONGOTHON_TEXT } from './i18n-songothon';
+
 export type UiLocale = 'en' | 'bn' | 'hi';
 export const UI_LOCALES: { value: UiLocale; label: string }[] = [
   { value: 'en', label: 'English' },
@@ -1208,6 +1210,11 @@ const hi: Dict = {
   'Anyone can then see them on the Songothon tab. Phone numbers and member numbers are never shown. Give a member a role on their page under Members.': 'तब कोई भी इन्हें संगठन टैब पर देख सकेगा। फ़ोन नंबर और सदस्य संख्या कभी नहीं दिखाई जाती। सदस्य सूची में सदस्य के पेज पर पद दें।',
   'The Bangla name and powered-by text are needed.': 'बांग्ला नाम और Powered by पाठ ज़रूरी है।',
 };
+
+for (const [en, inBn, inHi] of SONGOTHON_TEXT) {
+  bn[en] = inBn;
+  hi[en] = inHi;
+}
 
 export const DICTS: Record<Exclude<UiLocale, 'en'>, Dict> = { bn, hi };
 

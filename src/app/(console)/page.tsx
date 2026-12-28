@@ -2,7 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Bars, ChartCard, TimeColumns, TimeLine, compact, pct, shortDate } from '@/components/charts';
 import { useSession } from '@/components/providers';
 import { ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
@@ -32,6 +33,14 @@ type Popular = Record<'audio' | 'books' | 'plans' | 'quizzes' | 'lessons' | 'sto
 const PERIODS = [7, 30, 90];
 
 export default function DashboardPage() {
+  const router = useRouter();
+  const { ready, can } = useSession();
+  // Staff without the app-wide dashboard (such as a division's own) start from their members instead.
+  const away = ready && !can('dashboard') && can('membership');
+  useEffect(() => {
+    if (away) router.replace('/songothon');
+  }, [away, router]);
+  if (away) return <Loading />;
   return (
     <Gate module="dashboard">
       <Dashboard />

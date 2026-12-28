@@ -2,12 +2,14 @@
 
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useDivisions } from '@/components/songothon';
 import { errorText, useSession, useToast } from '@/components/providers';
 import { ConfirmButton, ErrorBox, Gate, Loading, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
+import { nameOf } from '@/lib/membership';
 
-type User = { id: string; name: string | null; email: string | null; phone: string | null; role: Role; locale: string; disabled: boolean; lastActiveAt: string | null; createdAt: string };
+type User = { id: string; name: string | null; email: string | null; phone: string | null; role: Role; locale: string; disabled: boolean; lastActiveAt: string | null; createdAt: string; /** Staff limited to one division; null = central. */ scopeRegionId: string | null };
 type Role = 'user' | 'super_admin' | 'editor' | 'moderator' | 'content_reviewer';
 const ROLES: { value: Role; label: string }[] = [
   { value: 'user', label: 'App user' },
@@ -30,6 +32,7 @@ function Users() {
   const toast = useToast();
   const qc = useQueryClient();
   const { can, role: myRole } = useSession();
+  const divisions = useDivisions();
   const [q, setQ] = useState('');
   const [role, setRole] = useState('');
   const list = useInfiniteQuery({
@@ -39,7 +42,7 @@ function Users() {
     getNextPageParam: (last) => (last.length === LIMIT ? last[last.length - 1].createdAt : null),
   });
   const rows = list.data?.pages.flat() ?? [];
-  const update = async (id: string, body: { role?: Role; disabled?: boolean }, msg: string) => {
+  const update = async (id: string, body: { role?: Role; disabled?: boolean; scopeRegionId?: string | null }, msg: string) => {
     try {
       await api(`/admin/users/${id}`, { method: 'PATCH', body });
       toast(msg);
@@ -51,7 +54,7 @@ function Users() {
   const canRoles = myRole === 'super_admin';
   return (
     <>
-      <PageHeader title="Users" intro="App users and staff. Only a super admin can change roles; disabling someone signs them out everywhere and blocks sign-in." />
+      <PageHeader title="Users" intro="App users and staff. Only a super admin can change roles; disabling someone signs them out everywhere and blocks sign-in. Staff set to a division see and manage only that division's members, dues, funds, donations and events." />
       <div className="filters">
         <input className="input" type="search" placeholder="Name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
         <select className="select" value={role} onChange={(e) => setRole(e.target.value)} aria-label="Role">
@@ -74,6 +77,7 @@ function Users() {
                 <th>Name</th>
                 <th>Contact</th>
                 <th>Role</th>
+                <th>Works for</th>
                 <th>Language</th>
                 <th>Last active</th>
                 <th>Joined</th>
@@ -101,6 +105,24 @@ function Users() {
                       </select>
                     ) : (
                       ROLES.find((r) => r.value === u.role)?.label
+                    )}
+                  </td>
+                  <td>
+                    {u.role === 'user' || u.role === 'super_admin' ? (
+                      <span className="muted">{u.role === 'user' ? '—' : 'Every division'}</span>
+                    ) : canRoles ? (
+                      <select className="select" aria-label={`Division of ${u.name ?? u.email ?? u.phone}`} value={u.scopeRegionId ?? ''} onChange={(e) => update(u.id, { scopeRegionId: e.target.value || null }, 'Division changed')}>
+                        <option value="">Central (every division)</option>
+                        {(divisions.data ?? []).map((d) => (
+                          <option key={d.id} value={d.id}>
+                            Only {nameOf(d.name)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : u.scopeRegionId ? (
+                      nameOf(divisions.data?.find((d) => d.id === u.scopeRegionId)?.name)
+                    ) : (
+                      'Central'
                     )}
                   </td>
                   <td>{u.locale}</td>

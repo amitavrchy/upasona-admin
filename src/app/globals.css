@@ -205,8 +205,28 @@
   .badge-approved, .badge-accepted, .badge-scheduled, .badge-sending { background: var(--color-dusk-soft); color: var(--color-info-ink); }
   .badge-published, .badge-ok, .badge-paid, .badge-visible, .badge-completed, .badge-answered, .badge-sent, .badge-going, .badge-active, .badge-verified { background: var(--color-tulsi-soft); color: var(--color-tulsi); }
   .badge-suspended-org, .badge-provisioning { background: var(--color-haldi-soft); color: var(--color-warn-ink); }
-  .badge-archived, .badge-expired, .badge-cancelled, .badge-waived, .badge-none { background: var(--color-quiet); color: var(--color-quiet-ink); }
+  .badge-archived, .badge-ended, .badge-expired, .badge-cancelled, .badge-waived, .badge-none { background: var(--color-quiet); color: var(--color-quiet-ink); }
   .badge-bad, .badge-failed, .badge-rejected, .badge-suspended, .badge-declined, .badge-removed, .badge-hidden, .badge-blocked, .badge-refunded, .badge-error { background: var(--color-sindoor-soft); color: var(--color-sindoor); }
+
+  /* Member tags: staff pick one of nine colours; the text mixes with ink so it reads in both themes. */
+  .tag { --tag: #64748b; display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 5px; font-size: 0.78rem; font-weight: 500; line-height: 1.6; background: color-mix(in srgb, var(--tag) 16%, var(--color-surface)); color: color-mix(in srgb, var(--tag) 55%, var(--color-ink)); }
+  .tag-red { --tag: #dc2626; }
+  .tag-orange { --tag: #ea580c; }
+  .tag-amber { --tag: #d97706; }
+  .tag-green { --tag: #16a34a; }
+  .tag-teal { --tag: #0d9488; }
+  .tag-blue { --tag: #2563eb; }
+  .tag-violet { --tag: #7c3aed; }
+  .tag-pink { --tag: #db2777; }
+  .tag-list { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+  button.tag { cursor: pointer; border: 1px solid transparent; padding: 2px 10px; }
+  button.tag[aria-pressed="true"] { border-color: var(--tag); }
+  button.tag[aria-pressed="false"] { background: transparent; border-color: var(--color-line); color: var(--color-ink-soft); }
+  table.data .right { text-align: right; }
+  .minus { color: var(--color-sindoor); }
+  .plus { color: var(--color-tulsi); }
+  .meter { height: 6px; border-radius: 3px; background: var(--color-line-soft); overflow: hidden; min-width: 80px; }
+  .meter > span { display: block; height: 100%; background: var(--color-dusk); }
 
   /* The workflow rail: the console's one signature element */
   .rail { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 10px; overflow: hidden; }

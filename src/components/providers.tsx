@@ -3,16 +3,20 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError } from '@/lib/api';
+import type { Localized } from '@/lib/format';
 import type { AdminAction, AdminModule } from '@/lib/resources';
 
 export type ContentType = { entityType: string; module: AdminModule; path: string | null; workflow: boolean; localizedFields: string[]; labelField?: string };
 /** The organisation (tenant) the console is working in; null is the main app. */
 export type WorkingIn = { code: string; name: string; appName: string; primaryColor: string | null; status: string } | null;
-type Me = { role: string; permissions: Partial<Record<AdminModule, AdminAction[]>>; tenant?: WorkingIn };
+/** The one division this staff member works in; null = central (every division). */
+export type OwnDivision = { id: string; name: Localized } | null;
+type Me = { role: string; permissions: Partial<Record<AdminModule, AdminAction[]>>; tenant?: WorkingIn; division?: OwnDivision };
 
 type Session = {
   role: string | null;
   tenant: WorkingIn;
+  division: OwnDivision;
   can: (module: AdminModule, action?: AdminAction) => boolean;
   types: ContentType[];
   typeOf: (path: string) => ContentType | undefined;
@@ -27,6 +31,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       role: me.data?.role ?? null,
       tenant: me.data?.tenant ?? null,
+      division: me.data?.division ?? null,
       can: (module, action = 'read') => !!me.data?.permissions[module]?.includes(action),
       types: types.data ?? [],
       typeOf: (path) => types.data?.find((t) => t.path === path),
