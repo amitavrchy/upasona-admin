@@ -1,9 +1,13 @@
 'use client';
 
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { LanguageSelect, useT } from '@/components/locale';
+import { LanguageSelect, useT, useUiLocale } from '@/components/locale';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { orgName, orgTagline, PRODUCT } from '@/lib/brand';
+import agniveerLogo from '../../../public/agniveer-logo.jpg';
+import logo from '../../../public/logo.svg';
 
 function LoginForm() {
   const params = useSearchParams();
@@ -50,7 +54,7 @@ function LoginForm() {
     >
       <div>
         <h1>{t('Sign in')}</h1>
-        <p className="muted small">{t('For Upasona staff. We send a six-digit code to your email or phone.')}</p>
+        <p className="muted small">{t('For Daily Vedic Life staff. We send a six-digit code to your email or phone.')}</p>
       </div>
       {step === 'ask' ? (
         <>
@@ -66,7 +70,7 @@ function LoginForm() {
             <div className="field">
               <label htmlFor="org">{t('Organisation code')}</label>
               <input id="org" className="input" autoCapitalize="none" spellCheck={false} value={org} onChange={(e) => setOrg(e.target.value.toLowerCase())} placeholder="shanti-sangha" />
-              <p className="help">{t('For staff of an organisation using its own app. Leave empty for the main Upasona console.')}</p>
+              <p className="help">{t('For staff of an organisation using its own app. Leave empty for the main Daily Vedic Life console.')}</p>
             </div>
           ) : (
             <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => setOrgOpen(true)}>
@@ -100,21 +104,37 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const t = useT();
+  const locale = useUiLocale();
+  const name = orgName(locale);
+  const tagline = orgTagline(locale);
   return (
     <div className="login">
       <aside className="login-side">
-        <div className="brand" style={{ padding: 0 }}>
-          Upasona <small>console</small>
+        <div className="login-product">
+          <Image src={logo} alt="" width={64} height={64} unoptimized />
+          <p>
+            {PRODUCT} <small>{t('Admin')}</small>
+          </p>
         </div>
-        <blockquote lang="sa">
-          योगः कर्मसु कौशलम्
-          <footer className="small" style={{ color: '#a9acc7', fontFamily: 'var(--font-sans)', marginTop: 8 }}>
-            Yoga is skill in action. Bhagavad Gita 2.50
-          </footer>
-        </blockquote>
-        <p className="small" style={{ color: '#8c90b3' }}>
-          Schedules, scripture, learning and community moderation for the Upasona apps.
-        </p>
+        <div className="login-org">
+          <Image src={agniveerLogo} alt={t('{name} logo', { name: name.text })} width={220} height={220} unoptimized preload className="login-org-logo" />
+          <div>
+            <p className="login-org-name" lang={name.lang}>
+              {name.text}
+            </p>
+            <p className="login-org-tagline" lang={tagline.lang}>
+              {tagline.text}
+            </p>
+          </div>
+        </div>
+        <div className="login-foot">
+          <blockquote lang="sa">
+            योगः कर्मसु कौशलम्
+            <footer lang="en">Yoga is skill in action. Bhagavad Gita 2.50</footer>
+          </blockquote>
+          <p className="small">{t('Schedules, scripture, learning and community moderation for the {product} apps.', { product: PRODUCT })}</p>
+        </div>
       </aside>
       <main className="login-main">
         <div className="actions" style={{ position: 'absolute', top: 16, right: 16 }}>
