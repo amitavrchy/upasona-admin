@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { emailOtpBody } from '@/lib/login';
 import { API_URL, STAFF_ROLES, TENANT_CODE, setSession, setTenantCookies, type Tokens } from '@/lib/session';
 
 type SignIn = Tokens & { user: { id: string; role: string; name: string | null; email: string | null } };
@@ -8,7 +9,9 @@ type SignIn = Tokens & { user: { id: string; role: string; name: string | null; 
  * code the account is that organisation's: the console then works in it and can't switch.
  */
 export async function POST(request: Request) {
-  const { tenant, ...body } = (await request.json().catch(() => ({}))) as { tenant?: string } & Record<string, unknown>;
+  const { tenant, ...input } = (await request.json().catch(() => ({}))) as { tenant?: string } & Record<string, unknown>;
+  const body = emailOtpBody(input);
+  if (!body) return NextResponse.json({ statusCode: 400, message: 'Sign in with your email address.' }, { status: 400 });
   const code = tenant?.trim().toLowerCase() || null;
   if (code && !TENANT_CODE.test(code)) return NextResponse.json({ statusCode: 400, message: 'Check the organisation code.' }, { status: 400 });
   const tenantHeader: Record<string, string> = code ? { 'X-Tenant': code } : {};
