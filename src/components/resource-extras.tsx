@@ -304,6 +304,9 @@ function EventExtras({ row, onChanged }: { row: Row; onChanged: () => void }) {
         <p className="small muted">Invite people by division, membership type or name, set their contribution, confirm payments and post updates.</p>
         <Link className="btn btn-sm" href={`/events/${row.id}`}>
           Open invitations and updates
+        </Link>{' '}
+        <Link className="btn btn-sm" href={`/songothon/attendance/${row.id}`}>
+          Take attendance
         </Link>
       </Box>
       <Box title="Attendees">

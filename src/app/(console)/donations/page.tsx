@@ -6,8 +6,10 @@ import { useState } from 'react';
 import { Bars, ChartCard, TimeColumns } from '@/components/charts';
 import { useT } from '@/components/locale';
 import { errorText, useSession, useToast } from '@/components/providers';
+import { RecordDonationDialog } from '@/components/record-donation';
 import { RefSelect } from '@/components/ref-select';
 import { RefLabel } from '@/components/resource-list';
+import { DivisionSelect } from '@/components/songothon';
 import { OffsetPager, addDaysIso, todayIso } from '@/components/tools';
 import { Dialog, ErrorBox, Gate, Loading, PageHeader, Stat, Tabs } from '@/components/ui';
 import { api, download } from '@/lib/api';
@@ -44,8 +46,8 @@ type Report = { from: string; to: string; groupBy: GroupBy; rows: ReportRow[] };
 type GroupBy = 'day' | 'campaign' | 'method' | 'currency';
 
 const STATUSES = ['pending', 'succeeded', 'failed', 'refunded'];
-const METHODS = ['bkash', 'nagad', 'rocket', 'upay', 'bank', 'other'];
-const METHOD_NAMES: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'Upay', bank: 'Bank', other: 'Other', sslcommerz: 'SSLCommerz', stripe: 'Stripe', razorpay: 'Razorpay' };
+const METHODS = ['bkash', 'nagad', 'rocket', 'upay', 'bank', 'cash', 'other'];
+const METHOD_NAMES: Record<string, string> = { bkash: 'bKash', nagad: 'Nagad', rocket: 'Rocket', upay: 'Upay', bank: 'Bank', cash: 'Cash', other: 'Other', sslcommerz: 'SSLCommerz', stripe: 'Stripe', razorpay: 'Razorpay' };
 const STATUS_LABEL: Record<string, string> = { pending: 'Waiting for review', succeeded: 'Received', failed: 'Rejected', cancelled: 'Cancelled', refunded: 'Refunded' };
 const LIMIT = 50;
 const major = (minor: number, currency: string) => minor / 10 ** (['JPY', 'KRW'].includes(currency) ? 0 : 2);
@@ -67,12 +69,21 @@ function Donations() {
   const [tab, setTab] = useState<'list' | 'report'>('list');
   const params = useSearchParams();
   const [campaignId, setCampaignId] = useState<string | null>(() => params.get('campaignId'));
+  const [regionId, setRegionId] = useState('');
+  const [recording, setRecording] = useState(() => params.get('record') === '1');
   const reports = can('donations', 'read');
   return (
     <>
       <PageHeader
         title={t('Donations')}
         intro={t('Donors send money to your bKash, Nagad or bank account and enter the transaction ID in the app. Find each one in your statement, then mark it received (the donor gets a receipt) or reject it with a reason.')}
+        actions={
+          can('payments', 'review') ? (
+            <button type="button" className="btn btn-primary" onClick={() => setRecording(true)}>
+              {t('Record a donation')}
+            </button>
+          ) : null
+        }
       />
       {reports ? (
         <>
@@ -80,6 +91,7 @@ function Donations() {
             <div style={{ minWidth: 280 }}>
               <RefSelect id="don-campaign" resource="donations/campaigns" value={campaignId} onChange={setCampaignId} nullable />
             </div>
+            <DivisionSelect value={regionId} onChange={setRegionId} />
           </div>
           <Tabs
             value={tab}
@@ -91,13 +103,15 @@ function Donations() {
           />
         </>
       ) : null}
-      {tab === 'list' || !reports ? <List key={campaignId ?? 'all'} campaignId={campaignId} /> : <ReportView campaignId={campaignId} />}
+      {tab === 'list' || !reports ? <List key={`${campaignId}:${regionId}`} campaignId={campaignId} regionId={regionId} /> : <ReportView campaignId={campaignId} regionId={regionId} />}
+      {recording ? <RecordDonationDialog campaignId={campaignId} onClose={() => setRecording(false)} /> : null}
     </>
   );
 }
 
-function List({ campaignId }: { campaignId: string | null }) {
+function List({ campaignId, regionId }: { campaignId: string | null; regionId: string }) {
   const t = useT();
+  const toast = useToast();
   const { can } = useSession();
   const [f, setFilters] = useState({ status: 'pending', method: '', q: '' });
   const [offset, setOffset] = useState(0);
@@ -108,8 +122,8 @@ function List({ campaignId }: { campaignId: string | null }) {
     setOffset(0);
   };
   const list = useQuery({
-    queryKey: ['donations', campaignId, f, offset],
-    queryFn: () => api<Donation[]>('/admin/donations', { query: { campaignId: campaignId ?? undefined, status: f.status || undefined, method: f.method || undefined, q: f.q || undefined, limit: LIMIT, offset } }),
+    queryKey: ['donations', campaignId, regionId, f, offset],
+    queryFn: () => api<Donation[]>('/admin/donations', { query: { campaignId: campaignId ?? undefined, regionId, status: f.status || undefined, method: f.method || undefined, q: f.q || undefined, limit: LIMIT, offset } }),
   });
   return (
     <section className="section">
@@ -187,6 +201,11 @@ function List({ campaignId }: { campaignId: string | null }) {
                       {d.status === 'pending' && can('payments', 'review') ? (
                         <button type="button" className="btn btn-sm btn-primary" onClick={() => setReview(d)}>
                           {t('Check')}
+                        </button>
+                      ) : null}
+                      {d.receiptNo ? (
+                        <button type="button" className="btn btn-sm btn-ghost" onClick={() => download(`/admin/donations/${d.id}/receipt`, `${d.receiptNo}.pdf`).catch((e) => toast(errorText(e), 'error'))}>
+                          {t('Receipt')}
                         </button>
                       ) : null}
                       {d.status === 'succeeded' && can('donations', 'write') ? (
@@ -319,11 +338,11 @@ function RefundDialog({ d, onClose }: { d: Donation; onClose: () => void }) {
   );
 }
 
-function ReportView({ campaignId }: { campaignId: string | null }) {
+function ReportView({ campaignId, regionId }: { campaignId: string | null; regionId: string }) {
   const [from, setFrom] = useState(addDaysIso(todayIso(), -29));
   const [to, setTo] = useState(todayIso());
   const [groupBy, setGroupBy] = useState<GroupBy>('day');
-  const query = { from, to: addDaysIso(to, 1), groupBy, campaignId: campaignId ?? undefined };
+  const query = { from, to: addDaysIso(to, 1), groupBy, campaignId: campaignId ?? undefined, regionId };
   const r = useQuery({ queryKey: ['donation-report', query], queryFn: () => api<Report>('/admin/donations/report', { query }) });
   const currencies = [...new Set(r.data?.rows.map((x) => x.currency))];
   const [currency, setCurrency] = useState('');

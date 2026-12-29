@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { NAV } from '@/lib/resources';
-import { humanize } from '@/lib/format';
+import { humanize, show } from '@/lib/format';
 import { useSession } from './providers';
 import { LanguageSelect, useT } from './locale';
 import { ThemeToggle } from './theme-toggle';
@@ -12,9 +12,12 @@ import { OrgSwitcher } from './org-switcher';
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { can, role, ready, tenant } = useSession();
+  const { can, role, ready, tenant, division } = useSession();
   const t = useT();
-  const active = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
+  // The most specific link wins: /membership/payments lights "Dues payments", not "Members" too.
+  const current = NAV.flatMap((g) => g.items.map((i) => i.href))
+    .filter((href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
   return (
     <div className="shell">
       <aside className="sidebar" aria-label={t('Console navigation')}>
@@ -29,7 +32,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <div key={group.label} className="nav-group">
                 <p>{t(group.label)}</p>
                 {items.map((i) => (
-                  <Link key={i.href} href={i.href} className="nav-link" aria-current={active(i.href) ? 'page' : undefined}>
+                  <Link key={i.href} href={i.href} className="nav-link" aria-current={current === i.href ? 'page' : undefined}>
                     {t(i.label)}
                   </Link>
                 ))}
@@ -41,6 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="main">
         <div className="topbar">
           <OrgSwitcher />
+          {division ? <span className="badge badge-approved">{t('Division: {name}', { name: show(division.name) })}</span> : null}
           {role ? <span>{t('Signed in as {role}', { role: humanize(role).toLowerCase() })}</span> : null}
           <LanguageSelect />
           <ThemeToggle />

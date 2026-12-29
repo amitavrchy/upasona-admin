@@ -10,12 +10,20 @@ export const METHOD_NAMES: Record<PaymentMethod, string> = { bkash: 'bKash', nag
 
 export type Named = { id: string; code: string; name: Localized } | null;
 
+export const TAG_COLORS = ['slate', 'red', 'orange', 'amber', 'green', 'teal', 'blue', 'violet', 'pink'] as const;
+export type TagColor = (typeof TAG_COLORS)[number];
+export type Tag = { id: string; name: string; color: TagColor };
+
 export type Member = {
   id: string;
   userId: string;
   memberNo: string | null;
   tierId: string;
   roleId: string | null;
+  /** The member's division; null = none yet. */
+  regionId: string | null;
+  regionName: Localized | null;
+  tags: Tag[];
   status: MembershipStatus;
   monthlyFee: number;
   currency: string;

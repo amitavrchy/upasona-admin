@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { useT } from './locale';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 /**
@@ -24,6 +25,7 @@ type Datum = Record<string, string | number>;
 /** A chart with a switch to the same numbers as a table (screen readers, exact values). */
 export function ChartCard({ title, subtitle, table, children }: { title: string; subtitle?: string; table: { columns: string[]; rows: (string | number)[][] }; children: ReactNode }) {
   const [asTable, setAsTable] = useState(false);
+  const t = useT();
   return (
     <section className="panel panel-pad" aria-label={title}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 10 }}>
@@ -32,7 +34,7 @@ export function ChartCard({ title, subtitle, table, children }: { title: string;
           {subtitle ? <p className="muted small">{subtitle}</p> : null}
         </div>
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
-          {asTable ? 'Show chart' : 'Show table'}
+          {asTable ? t('Show chart') : t('Show table')}
         </button>
       </div>
       {asTable ? (
@@ -102,27 +104,31 @@ export function TimeLine({ data, dataKey, name }: { data: Datum[]; dataKey: stri
   );
 }
 
-/** Columns over time; stacked when two keys are given (2px surface gap between segments). */
-export function TimeColumns({ data, keys }: { data: Datum[]; keys: { key: string; name: string }[] }) {
+/**
+ * Columns over time; two keys are stacked (2px surface gap between segments), or side by side with
+ * `grouped` when their sum means nothing. `tick` labels the dates (days unless given).
+ */
+export function TimeColumns({ data, keys, grouped, tick = shortDate, format = compact }: { data: Datum[]; keys: { key: string; name: string }[]; grouped?: boolean; tick?: (d: string) => string; format?: (n: number) => string }) {
+  const stacked = keys.length > 1 && !grouped;
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 12, right: 8, bottom: 0, left: 0 }} barCategoryGap="20%">
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="date" tickFormatter={shortDate} tick={AXIS} axisLine={{ stroke: GRID }} tickLine={false} minTickGap={24} />
-        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={compact} allowDecimals={false} />
-        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => shortDate(String(l))} cursor={{ fill: CURSOR }} />
+        <XAxis dataKey="date" tickFormatter={tick} tick={AXIS} axisLine={{ stroke: GRID }} tickLine={false} minTickGap={24} />
+        <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={(n) => format(Number(n))} allowDecimals={false} />
+        <Tooltip contentStyle={tooltipStyle} labelFormatter={(l) => tick(String(l))} formatter={(v) => format(Number(v))} cursor={{ fill: CURSOR }} />
         {keys.length > 1 ? <Legend iconType="circle" wrapperStyle={{ fontSize: 13, color: 'var(--color-ink-soft)' }} /> : null}
         {keys.map((k, i) => (
           <Bar
             key={k.key}
             dataKey={k.key}
             name={k.name}
-            stackId={keys.length > 1 ? 'a' : undefined}
+            stackId={stacked ? 'a' : undefined}
             fill={SERIES[i]}
             maxBarSize={24}
             stroke={SURFACE}
-            strokeWidth={keys.length > 1 ? 1 : 0}
-            radius={i === keys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
+            strokeWidth={stacked ? 1 : 0}
+            radius={!stacked || i === keys.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0]}
             isAnimationActive={false}
           />
         ))}
