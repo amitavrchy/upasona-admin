@@ -1,12 +1,15 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { orgName, PRODUCT } from '@/lib/brand';
 import { NAV } from '@/lib/resources';
 import { humanize, show } from '@/lib/format';
+import logo from '../../public/logo.svg';
 import { useSession } from './providers';
-import { LanguageSelect, useT } from './locale';
+import { LanguageSelect, useT, useUiLocale } from './locale';
 import { ThemeToggle } from './theme-toggle';
 import { OrgSwitcher } from './org-switcher';
 
@@ -14,6 +17,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { can, role, ready, tenant, division } = useSession();
   const t = useT();
+  const org = orgName(useUiLocale());
   // The most specific link wins: /membership/payments lights "Dues payments", not "Members" too.
   const current = NAV.flatMap((g) => g.items.map((i) => i.href))
     .filter((href) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`)))
@@ -22,7 +26,10 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className="sidebar" aria-label={t('Console navigation')}>
         <Link href="/" className="brand">
-          {tenant ? tenant.appName : 'Upasona'} <small>{tenant ? tenant.name : 'console'}</small>
+          {tenant ? null : <Image src={logo} alt="" width={40} height={40} unoptimized className="brand-logo" />}
+          <span>
+            {tenant ? tenant.appName : PRODUCT} <small lang={tenant ? undefined : org.lang}>{tenant ? tenant.name : org.text}</small>
+          </span>
         </Link>
         <nav>
           {NAV.map((group) => {

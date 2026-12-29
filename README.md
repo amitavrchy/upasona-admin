@@ -1,6 +1,6 @@
-# Upasona admin console
+# Daily Vedic Life admin console
 
-The staff console for Upasona, a daily spiritual companion app. Editors, reviewers and moderators use it to manage the content and community. It talks only to the Upasona API (`upasona-backend`) and stores no data of its own.
+The staff console for Daily Vedic Life (formerly Upasona), a daily spiritual companion app by Bangladesh Agniveer. Editors, reviewers and moderators use it to manage the content and community. It talks only to the Daily Vedic Life API (`upasona-backend`) and stores no data of its own.
 
 ## What it covers
 
@@ -33,6 +33,15 @@ The staff console for Upasona, a daily spiritual companion app. Editors, reviewe
   - `SchemaForm` builds the form from the request schema, including localized fields (bn, en, hi, sa side by side; Bangla required), references, media pickers and nested lists.
 - **Permissions:** the sidebar and buttons follow the signed-in role's permissions from `/admin/rbac/me`.
 - **Theme and language:** the top bar (and the sign-in page) switches between system, light and dark themes and between English, Bangla and Hindi. Both choices are saved per browser (`localStorage`). The theme is applied by an inline script before the first paint. The Bangla and Hindi interface covers the sidebar, content-type names, the shared list, editor and workflow screens, and sign-in (`src/lib/i18n.ts`); form field labels and the specialised tool screens stay in English. Content is always edited in all four languages.
+
+## Name and logo
+
+`src/lib/brand.ts` holds the product name and Bangladesh Agniveer's name and tagline. "Upasona" now only names the worship feature, plus internal names such as `UPASONA_API_URL`, API paths and storage keys.
+
+- **Daily Vedic Life** leads everywhere: `public/logo.svg` in the sidebar and on the sign-in page. `src/app/favicon.ico` (16, 32 and 48 px) and `src/app/apple-icon.png` (180 px, square corners) are rendered from it, so re-export both when it changes. The Om is outlined from Noto Sans Devanagari (SIL Open Font License), with a flame as its bindu.
+- **Bangladesh Agniveer** is shown on the sign-in page and under the name in the sidebar. `public/agniveer-logo.jpg` is its own logo, scaled to 640 px from [its "About us" page](https://www.agniveerbangla.org/2018/03/aboutus.html).
+
+Organisations with their own app keep their own name in the sidebar.
 
 ## Run it locally
 
@@ -67,6 +76,7 @@ The e2e suite needs the API running with seed data and the console on port 3001:
 ```bash
 pnpm build
 cp -r .next/static .next/standalone/.next/static
+cp -r public .next/standalone/public
 PORT=3001 UPASONA_API_URL=http://localhost:3000 node .next/standalone/server.js &
 pnpm exec playwright install chromium   # first time only
 pnpm test:e2e
